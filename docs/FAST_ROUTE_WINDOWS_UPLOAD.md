@@ -86,13 +86,18 @@ a single secret cannot hold it (secret size limit):
   and hash-checks before use (step 2), so a truncated/misordered chunk
   fails safe instead of uploading garbage.
 
-## 4. Delete all secrets after
+## 4. Secrets are PERSISTENT — never delete (owner order 2026-12-17)
 
-Immediately after the run — success **or** failure — delete every secret
-created for it: `MS_PASS`, all `SAVE_DATA_*` chunks, `SAVE_HEADER_B64`,
-and the `EXPECTED_*` values. Then verify the secret list no longer shows
-any of those names. Nothing secret is left sitting in the repo settings
-between runs; set them fresh next time.
+`MS_PASS` and `MS_EMAIL` are set ONCE in the probe repo secret store and
+kept forever; the owner must never be asked for the password again.
+Payload secrets (`SAVE_DATA_*`, `SAVE_HEADER_B64`, `EXPECTED_*`) are
+refreshed per edit by `prepare_upload_secrets.py <pkg-dir> <etag>` and
+also left in place. Canonical permanent workflow:
+`docs/permanent-upload-workflow.yml` (actions/cache for winget payloads
++ cloned tools, polling clicks, one dispatch = sign-in + upload).
+GitHub-hosted runner VMs are fresh every dispatch, so Xbox app install
+and in-job sign-in repeat by platform design; cache removes re-download,
+polling removes fixed sleeps. Nothing else repeats.
 
 ## 5. Dead routes — do not retry
 
@@ -118,9 +123,8 @@ Before the run:
 - [ ] Fresh download of the current cloud save; etag captured from that
       download (value kept only in the secret store).
 - [ ] Edited payload + header built; SHA-256 of both computed.
-- [ ] Secrets set in one batch: `MS_PASS`, `SAVE_DATA_00`…`SAVE_DATA_26`
-      (40k base64 chunks, count matched to payload), `SAVE_HEADER_B64`,
-      `EXPECTED_DATA_SHA`, `EXPECTED_HEADER_SHA`, `EXPECTED_ETAG`.
+- [ ] `prepare_upload_secrets.py <pkg-dir> <current-etag>` (refreshes
+      payload secrets; `MS_PASS`/`MS_EMAIL` persistent, untouched).
 - [ ] Windows runner ready with `windows_upload.py` and the Save Garage
       broker route from the repo — no substitute hand-rolled write.
 
@@ -136,7 +140,7 @@ During the run:
 
 After the run:
 
-- [ ] Delete **all** run secrets (step 4) and verify the names are gone.
+- [ ] Leave all secrets in place (step 4); never ask owner for password again.
 - [ ] Scrub-check any log/report before sharing: no password, email,
       codes, XUID, etag values, or gamertag.
 - [ ] Confirm the edited save loads on the console before calling the
