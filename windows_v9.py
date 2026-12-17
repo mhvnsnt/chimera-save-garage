@@ -275,5 +275,6 @@ if __name__ == "__main__":
         sys.exit(main())
     except Exception as e:
         # Scrubbed: type + Save Garage error code only, never values.
-        print("UPLOAD_FAILED", type(e).__name__, getattr(e, "code", ""), flush=True)
+        print("UPLOAD_FAILED", type(e).__name__, getattr(e, "name", "") or getattr(e, "code", "") or str(e)[:200], flush=True)
+        import traceback; traceback.print_exc()
         sys.exit(1)
