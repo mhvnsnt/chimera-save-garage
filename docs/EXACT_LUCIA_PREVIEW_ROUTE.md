@@ -16,3 +16,19 @@ User rule: no default-model examples, no broken/squashed renders. Preview must m
 
 ## Gate
 No Lucia picture shown unless: his sliders, tattoos, pink hair, clean waist-back-ass, HD textures, eye-checked zoom. Until route 1 capture or route 2 export, describe changes in words + slider table only.
+
+## Update 2026-12-17 evening: HD decode fixed, best route implemented
+- Meshopt segfault was local tooling, not data. Python meshoptimizer decode of
+  EXT_meshopt_compression bufferViews (ATTRIBUTES/TRIANGLES + filters) writes
+  uncompressed GLB; Blender 4.0.2 imports lucia_base_hdp.glb clean: 10 objects,
+  17 images up to 1024x1024. Script: chimera-save-garage/preview-route/decode_glb.py
+  (local only, game GLBs never committed).
+- Remaining exactness gaps are data, not decode: kit-blend weights/order for
+  33 sliders, 31 tattoo assets, Pastel Lilac hair, in-game HD normal detail.
+  Averaged blend = compressed, additive = tears. No honest offline exact yet.
+- Industry standard routes: SixNG v0.50.3 People outfit+sliders+tattoo
+  compositing+hair colour rigged GLB (needs readable own install copy);
+  Modmee F5 in-game editor (VISE, PC translation layer). Both exact because
+  game data/code does blending.
+- Implemented best here: HD decode pipeline + gate. Next: SixNG day a readable
+  copy lands; until then in-game capture is ground truth preview.
