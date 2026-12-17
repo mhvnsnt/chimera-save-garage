@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Windows runner: upload edited SARC0014 via Save Garage broker. Secrets via env only."""
+import argparse, base64, hashlib, os, sys, uuid
+from pathlib import Path
+
+EXPECTED_DATA_SHA = os.environ["EXPECTED_DATA_SHA"]
+EXPECTED_HEADER_SHA = os.environ["EXPECTED_HEADER_SHA"]
+EXPECTED_ETAG = os.environ["EXPECTED_ETAG"]
+CONTAINER = "SARC0014,savedgame"
+
+def sha(b): return hashlib.sha256(b).hexdigest()
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--sg", required=True); a = ap.parse_args()
+    sg = Path(a.sg).resolve(); sys.path.insert(0, str(sg))
+    data = base64.b64decode("".join(os.environ[f"SAVE_DATA_{i:02d}"] for i in range(27)))
+    header = base64.b64decode(os.environ["SAVE_HEADER_B64"])
+    assert sha(data) == EXPECTED_DATA_SHA, "data sha mismatch"
+    assert sha(header) == EXPECTED_HEADER_SHA, "header sha mismatch"
+    print("PAYLOAD_OK", len(data), len(header), flush=True)
+    from engine.xbox_cloud import native_bridge, discovery
+    from engine.xbox_cloud.native_bridge import NativeIdentity
+    from engine.xbox_cloud.storage import Storage, atoms_of, rebuild_manifest, reference_fingerprint
+    from engine.xbox_cloud.transport import Transport
+    work = Path.cwd() / "broker-data"; work.mkdir(exist_ok=True)
+    scripts = sg / "engine" / "xbox_cloud" / "windows"
+    broker = native_bridge.start(None, data_dir=work, scripts_dir=scripts, log=lambda m: print("BROKER_LOG", str(m)[:200], flush=True))
+    print("BROKER_SIGNED_IN", bool(broker.state.get("xuid")), flush=True)
+    try:
+        games = discovery.discover(broker, {})
+        target = games[0]["target"]
+        broker.close()
+        broker = native_bridge.start(target, data_dir=work, scripts_dir=scripts, log=lambda m: print("BROKER_LOG", str(m)[:200], flush=True))
+        identity = NativeIdentity(broker)
+        storage = Storage(Transport(broker), identity, target, lock_file=work / "locks.json")
+        containers, _ = storage.list_containers()
+        cont = next((c for c in containers if c.get("fileName") == CONTAINER), None)
+        assert cont, "container not found"
+        manifest, resp = storage.manifest(CONTAINER)
+        etag = (resp.headers.get("etag") or cont.get("etag") or "").strip('"')
+        print("CLOUD_ETAG_MATCH", etag == EXPECTED_ETAG, flush=True)
+        if etag != EXPECTED_ETAG:
+            print("ABORT_ETAG_CHANGED"); return 2
+        names = {x["name"] for x in atoms_of(manifest)}
+        assert {"Save Game Data", "Save Game Header"} <= names, f"atoms {names}"
+        locked = False; updated = False
+        try:
+            storage.acquire_lock(); locked = True; print("LOCK_OK", flush=True)
+            manifest2, resp2 = storage.manifest(CONTAINER)
+            etag2 = (resp2.headers.get("etag") or "").strip('"')
+            if etag2 and etag2 != EXPECTED_ETAG:
+                print("ABORT_ETAG_CHANGED_UNDER_LOCK"); return 2
+            repl = {}
+            for name, raw in (("Save Game Data", data), ("Save Game Header", header)):
+                atom = str(uuid.uuid4()).upper()
+                storage.upload_atom(atom, raw, lambda *x, **k: print("ATOM", x[0] if x else "", flush=True))
+                repl[name] = {"atom": atom + ",binary", "size": len(raw)}
+            intended = rebuild_manifest(manifest2, repl)
+            storage.update(cont, intended, resp2.headers.get("etag") or f'"{EXPECTED_ETAG}"')
+            updated = True; print("UPDATE_OK", flush=True)
+            returned, rresp = storage.manifest(CONTAINER)
+            assert reference_fingerprint(returned) == reference_fingerprint(intended), "fingerprint mismatch"
+            want = {"Save Game Data": data, "Save Game Header": header}
+            for atom in atoms_of(returned):
+                if atom["name"] in want:
+                    raw = storage.download(atom["atom"])
+                    assert sha(raw) == sha(want[atom["name"]]), f"readback sha mismatch {atom['name']}"
+                    print("READBACK_OK", atom["name"], len(raw), flush=True)
+            print("UPLOAD_VERIFIED", flush=True)
+            return 0
+        finally:
+            if locked or getattr(storage, "lock_ext", None):
+                try: storage.release_lock(uploaded=updated); print("LOCK_RELEASED", flush=True)
+                except Exception as e: print("LOCK_RELEASE_FAILED", type(e).__name__, flush=True)
+    finally:
+        try: broker.close()
+        except Exception: pass
+
+if __name__ == "__main__":
+    try: sys.exit(main())
+    except Exception as e:
+        print("UPLOAD_FAILED", type(e).__name__, str(e)[:300], flush=True); sys.exit(1)
