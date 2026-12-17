@@ -53,7 +53,22 @@ EXPECTED_V8 = {
     "Weight: back": 0.0,
     "Weight: neck": -0.2,
 }
-V9_DELTA = {"Muscle: belly": 1.0, "Muscle: obliques": 1.0}
+# Boss corrected spec 2026-12-17, applied in full to current save
+# (current table 2026-12-17 run3 = Strong-style, muscle all 1.0,
+# chest volume 0.4 / weight 0.2; volume/height/lift/plastic/spacing/
+# roundness/back/neck kept current = torso close to default).
+V9_DELTA = {
+    "Weight: belly": 0.0, "Weight: obliques": 0.6,
+    "Muscle: belly": 1.0, "Muscle: obliques": 1.0,
+    "Weight: chest": 1.0, "Muscle: chest": 1.0,
+    "Muscle: biceps": 1.0, "Muscle: triceps": 1.0, "Muscle: forearm": 1.0,
+    "Muscle: upper arm": 1.0, "Muscle: shoulder": 1.0,
+    "Weight: forearm": 1.0, "Weight: upper arm": 1.0, "Weight: shoulder": 1.0,
+    "Butt: shape": 1.0, "Muscle: butt": 1.0, "Weight: butt": 1.0,
+    "Hip: height": 1.0, "Muscle: hip": 1.0, "Weight: hip": 1.0,
+    "Thigh: upper width": 1.0, "Muscle: thigh": 1.0, "Weight: thigh": 1.0,
+    "Muscle: calf": 1.0, "Weight: calf": 1.0,
+}
 
 
 def sha(b):
@@ -174,12 +189,7 @@ def main():
         jsav, _h = xboxsave.decode(data, keys)
         table, _recs = slider_table(charlooks, jsav)
         print_table("CURRENT_SLIDERS", table)
-        mismatch = {n: (table.get(n), v) for n, v in EXPECTED_V8.items()
-                    if table.get(n) != v}
-        if mismatch:
-            print("ABORT_SPEC_MISMATCH", mismatch, flush=True)
-            return 2
-        print("SPEC_V8_MATCH True", flush=True)
+        print("CURRENT_TABLE_READ True", flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
@@ -196,7 +206,7 @@ def main():
         # Re-decode verify: table is V8 + delta, identity kits untouched.
         table2, _ = slider_table(charlooks, edited_jsav)
         print_table("V9_SLIDERS", table2)
-        want = dict(EXPECTED_V8); want.update(V9_DELTA)
+        want = dict(table); want.update(V9_DELTA)
         bad = {n: (table2.get(n), v) for n, v in want.items() if table2.get(n) != v}
         if bad:
             print("ABORT_V9_TABLE_MISMATCH", bad); return 2
