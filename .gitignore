@@ -1,0 +1,30 @@
+# Secrets / sign-in state — never commit
+xbox_token_cache.json
+xbox_pairing_state.json
+*token*
+*pairing_state*
+keys*.json
+*.pem
+*.key
+.env
+
+# Personal saves — never commit
+xbox-save-backup/
+work-inventory/
+edit-package-*/
+*.jsav
+*.jsav.json
+Save_Game_*
+SARC*.savedgame
+containers.json
+manifest.json
+
+# Logs (contain account identifiers)
+*.log
+
+# Local environments / third-party trees (use submodules)
+.venv*/
+__pycache__/
+*.pyc
+forge/
+save-garage-src/

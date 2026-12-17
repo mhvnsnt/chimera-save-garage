@@ -1,0 +1,21 @@
+[submodule "vendor/save-garage"]
+	path = vendor/save-garage
+	url = https://github.com/NotHGM/save-garage.git
+[submodule "vendor/gta6-save-forge"]
+	path = vendor/gta6-save-forge
+	url = https://github.com/SenjuWoo/GTA6-Save-Forge.git
+[submodule "vendor/xbox-cloud-save-downloader"]
+	path = vendor/xbox-cloud-save-downloader
+	url = https://github.com/ardax12/xbox-cloud-save-downloader.git
+[submodule "vendor/mc-xbox-dl"]
+	path = vendor/mc-xbox-dl
+	url = https://github.com/vinifreitaspaulino/mc-xbox-dl.git
+[submodule "vendor/xbox-to-larp"]
+	path = vendor/xbox-to-larp
+	url = https://github.com/Mika-Diavola/xbox-to-larp.git
+[submodule "vendor/vice-custom"]
+	path = vendor/vice-custom
+	url = https://github.com/NexusRisen/Vice-Custom.git
+[submodule "vendor/vicehex"]
+	path = vendor/vicehex
+	url = https://github.com/spk-c/ViceHex.git
