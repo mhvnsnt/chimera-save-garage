@@ -73,3 +73,16 @@ Default/base Lucia is NOT his Lucia; never show default as his.
   slider table = V8, apply delta via Save Garage built routes,
   upload under lock with in-run etag guard, readback verify.
   Abort before upload if current table differs from V8.
+
+## Update 2026-12-17 16:52 CST — current save is NOT V8 table
+Check run 3 read current manual save sliders: muscle ALL 1.0
+(incl belly/obliques), chest volume 0.4 weight 0.2 height -0.2
+lift 0.2, belly weight -0.2, obliques weight 0.0, butt shape
+0.8 weight 0.6, hip weight 0.8, thigh weight 0.6, calf weight
+0.4, arm weights 0.4, plastic/spacing/roundness 0.2, back
+weight 0.2, neck weight 0.0. Strong-style table, not V8 doc.
+V9 therefore applies boss spec in full: belly weight 0,
+obliques weight 0.6, chest weight+muscle 1.0 (volume kept
+0.4 = torso close to default), arms muscle+weight 1.0,
+butt/hip/thigh/calf shape/muscle/weight 1.0, abs/obliques
+muscle 1.0. Unnamed controls kept current.
