@@ -1,0 +1,13 @@
+# V24 '32 Hustler biggest wheels, rims kept (prepped, NO upload by this lane)
+Base newest manual SARC0014 fresh download gta6-xbox-20261218-135949, etag 0x8DF5D0CCB9E3E34, clientFileTime 2026-12-18T13:42:44Z, data byte-identical to V23 verified upload (774368 B, SHA-256 bba19d96261f7ca304cbfcad67db7f98954f48aa17a5e4db949d836da388b9a8). No newer user save on manual slot.
+Ask: monster truck tires on Jason's '32 Hustler, keep the rims.
+Findings: save data has NO tyre part/slot (Save Garage garage.py MODS notes: not tyres; only rims + wheel_rim_size Sizing 1-27 + tyres_sidewall_sticker lettering). '20 Marshall (0x49863e9c) monster size is its model/suspension scale; its stock rims (Bolted Concave Steelies etc.) are ordinary shared rims already in the Hustler's 452 rim options, so swapping rims gains no size. Marshall native sizing word 0x49914a15 is unnamed, not in Hustler options, also stock on Caddy/Outlaw/'86 Rancher/'81 Walton - not proven monster size, would need force write. True Marshall rim/tyre mesh transplant (Merge Cars donor route in ViceCitySaves fork) has a reported Xbox crash when calling the car and that fork blocks unsupported Marshall rim/tyre meshes - NOT put on main save.
+Written instead (safe, in-options): Hustler key 2e4aa688 rims KEPT 8322c242 Imponte 80s Sport Rims; wheel_rim_size e37716cd Sizing:19 -> 30f7ca29 Sizing:27, max shop sizing. Experimental mod-editor write, game-written shape (word + shop row), read back verified below.
+In game after upload: load manual save, Jason's '32 Hustler wheels at max size with same rims. If he wants true monster tyres anyway, that is a separate force/partSwap test on a throwaway slot first (crash risk), or in-game Raised Suspension Kit + off-road Tire Style at Wasteland Off-Road (suspension/tire style are rows the editor does not write).
+Decode-back "The End of the Road" JSAV identical True checksum True header True
+- Data 774016 B SHA-256 6de92167c62897b42845c593845aaa6aa12d32ea2d6b7a1f75b93b0b5138cf9b
+- Header 296 B SHA-256 c6a629d235b0692ce4754c66c225b613b03acac02731e1bfcac06c09cbb4d899
+- EXPECTED_ETAG 0x8DF5D0CCB9E3E34 (refresh before upload; if user saved since, rebase; game fully closed)
+- Upload chunks: base64 split 42000 -> <=26 chunks, clear stale SAVE_DATA_26.
+Script work-inventory/make_edit_v24_hustler_wheels.py (PYTHONPATH=/tmp/pylibs)
+Log: [{'what': 'garage', 'step': 'mods', 'model': '23ca25f2', 'key': '2e4aa688', 'label': "Mods (experimental): '32 Hustler (Property 48c58e62, spot 3)", 'from': 'Wheel size e37716cd', 'to': 'Wheel size 30f7ca29', 'mods': {'wheel_rim_size': '30f7ca29'}, 'rows': {'added': 1, 'removed': 1}, 'experimental': True, 'tested': False}]
