@@ -1,0 +1,83 @@
+# Layering / selectable catalogue (2026-12-17)
+
+## Barber selectable via Save Garage pick (not in-game shop list)
+### lucia
+- style: 137 (barber, npc, story)
+  - [story] Chapter 2 waves `a187dec1`
+  - [story] Long braid `6680f06e`
+  - [story] Curly side ponytail `15a16cb0`
+  - [story] Sleek high ponytail `45cbd48b`
+  - [story] Mid-length wavy ponytail `f7d5f3de`
+  - [story] Curly low ponytail `a1d959d6`
+  - [story] Messy curly loose bun `afbc682d`
+  - [story] Braided high bun `1b4a8b04`
+  - [story] Default ponytail `c3705dc9`
+  - [story] Disguise bob wig 1 `09ceab10`
+  - [story] Disguise bob wig 2 `44cb5cfa`
+  - [story] Story bob `050c999f`
+  - [story] Straight bob `a5b42fb1`
+  - [story] Buzz cut `4d8422af`
+  - [story] Wavy story ponytail `02b84ee7`
+  - [story] Wavy story ponytail, pulled back `ffcbd49f`
+  - [story] Default ponytail, loose `c7b76657`
+  - [story] Long straight ponytail `8833040c`
+  - [story] Long wavy ponytail `9ee358b2`
+  - [story] Wavy top knot `9bd7726a`
+  - [story] Wavy top knot, tight `df8014a3`
+  - [story] Straight top knot `979f39ea`
+  - [story] Sleek low bun `291da2db`
+  - [story] Sleek bun `c1795585`
+  - [story] Wavy half bun `6e3c12fe`
+  - [story] Long Dutch braids `c9a9a5c6`
+  - [story] Dutch braid `07bac6e5`
+  - [story] Braided Dutch braids `b28999cf`
+  - [story] Short Dutch braids `c1b05a8b`
+  - [story] Mid-length Dutch braids `d3f83be7`
+  - [story] Wavy Dutch braids `334ba74a`
+  - [story] Braided cornrows `79c71a69`
+  - [story] Long wavy lob `1fb2996c`
+  - [story] Straight lob `b8ac9d96`
+  - [story] Wavy shoulder lob `50c92797`
+  - [npc] Very long straight, centre part `d0ca3df5`
+  - [npc] Very long straight, centre part, second style `9e2dd625`
+  - [npc] Very long straight, swept back `f8a00219`
+  - [npc] Very long straight, like Jojo’s `9b3c1601`
+  - [npc] Long straight, side part `274607d2`
+  - [npc] Long straight with bangs, like Vicki’s `1e21faa6`
+- colour: 53 (barber, story)
+  - [story] Story dark `b9691420`
+- brows: 3 (story)
+  - [story] Her own brows `2e50b2e8`
+  - [story] Angled brows `ed030e9a`
+  - [story] Rounded long brows `20eaffa6`
+- lashes: 4 (story)
+  - [story] Her own lashes `5305781b`
+  - [story] Natural lashes `dc8c5595`
+  - [story] Cat-eye lashes `da4d2c04`
+  - [story] Open lashes `6fc9c623`
+### jason
+- style: 135 (barber, story)
+  - [story] Prison buzz cut `8e45b3e6`
+  - [story] Faux hawk `f9b3548c`
+  - [story] Story mullet `d03f4354`
+  - [story] Wavy mullet `84bd05a4`
+  - [story] Short straight bob `ee6f675b`
+- colour: 62 (barber)
+- beard: 14 (barber, story)
+  - [story] Prologue stubble `8580b9d6`
+  - [story] Short stubble `1f9f4954`
+  - [story] Story stubble `6bfbdc1a`
+  - [story] Grown-out story stubble `aa650a4e`
+  - [story] Medium stubble `f96ef537`
+  - [story] Heavy stubble `61eede34`
+  - [story] Goatee `a5d7a767`
+  - [story] Full beard `dd236196`
+- beardColour: 5 (barber)
+
+## Layering rules (evidence in Save Garage engine docstrings)
+- One garment per wardrobe slot; same-slot pair hides outfit (PS5). Working layers: trousers/skirt over undergarments/tights over socks; tights+undies; open overshirt over tee.
+- Tattoos additive kits, owned=worn, seen max 17/look, 60 kits/look; all 380/392 at once none render reported.
+- Face piercings: game saves 0-5 rows; all 28 owned = all come on at hair change. Lucia currently 10 rows, do not add rest.
+- Grillz/makeup/nails: selectable ownership, one worn per slot.
+- NPC parts: outfit-editor try-on kits in saved slots (allowUnwritten experimental), other-body not compatible; no save route to add shop/barber/tattoo catalogue entries.
+- V21 package adds grillz/makeup/nails/toenails all owned. See EDIT_REPORT_V21.md.
