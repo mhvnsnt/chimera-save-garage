@@ -79,10 +79,18 @@ Package local `chimera-save-garage/edit-package-v26-lucia-ingame-max-2026-12-18/
   `preview-route/render_v26.py`: V26 sliders -> world girths hip 1.32,
   chest 1.34 (cap), thigh 1.33, upperArm 1.244, shoulder 1.224,
   forearm 1.21, calf 1.14, neck 1.13, waist 1.036, lowBelly 1.024;
-  rendered on her current worn outfit/hair front/back/side, plus
-  `named_muscleheavy` and `named_heavy_extreme` single-pose renders for
-  whole-body comparison. Old damped `combined_pose` is retired for
-  slider previews: never stack gc poses again.
+  rendered on her current worn outfit/hair front/back, plus
+  `named_muscleheavy` single-pose render for whole-body comparison.
+  Old damped `combined_pose` is retired for slider previews: never
+  stack gc poses again.
+- Second crusher found eye-checking: applying scaled bone globals via
+  Blender pose-bone `pb.matrix` stretches boots/arms into spikes.
+  Fix: bake the pose into vertices with numpy skinning
+  (`preview-route/bake_v26.py`, deform() in current_save_preview.py)
+  and render pose-free, matching viewer3d bone-scale semantics.
+  Remaining defects in baked render: skin shading mottled (normal
+  transform), waist pinched vs hips/chest because the Max-fat LEVEL
+  layer is not in preview assets (above), tattoos/hair colour absent.
 - Gate: slider previews use bodyPose (approximate, defects named) or one
   named pose asset; never present either as exact in-game Lucia.
 
