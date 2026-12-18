@@ -5,12 +5,18 @@
 #   MS_PASS, MS_EMAIL (account), SAVE_DATA_00..26, SAVE_HEADER_B64,
 #   EXPECTED_ETAG, EXPECTED_DATA_SHA, EXPECTED_HEADER_SHA (refreshed per edit
 #   by prepare_upload_secrets.py in chimera-save-garage).
-name: windows-xbox-upload
-on: workflow_dispatch
+name: windows-xbox-probe
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Speed test only: install+sign-in, skip save upload"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
-  upload:
+  probe:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -54,9 +60,13 @@ jobs:
           [System.Windows.Forms.SendKeys]::SendWait($env:MS_PASS)
           InvokeLike 'Sign in' 30
           InvokeLike 'Microsoft apps only' 60
+          InvokeLike 'Next' 20
+          InvokeLike 'Yes' 20
           InvokeLike "Let's go" 60
-          Start-Sleep 10
+          Start-Sleep 5
+          Write-Host "SIGNIN_DONE"
       - name: Upload edited save via broker
+        if: ${{ !inputs.dry_run }}
         shell: pwsh
         env:
           SAVE_DATA_00: ${{ secrets.SAVE_DATA_00 }}

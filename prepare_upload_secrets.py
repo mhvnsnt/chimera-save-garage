@@ -15,6 +15,9 @@ b64 = base64.b64encode(data).decode()
 chunks = [b64[i:i+40000] for i in range(0, len(b64), 40000)]
 assert len(chunks) <= 27, f"{len(chunks)} chunks > 27, extend workflow env"
 for i, c in enumerate(chunks): set_secret(f"SAVE_DATA_{i:02d}", c)
+# Clear stale trailing chunks from a previous larger payload (2026-12-17
+# sha-mismatch failure: old chunk 26 appended to a 26-chunk payload).
+for i in range(len(chunks), 27): set_secret(f"SAVE_DATA_{i:02d}", "")
 set_secret("SAVE_HEADER_B64", base64.b64encode(header).decode())
 set_secret("EXPECTED_DATA_SHA", hashlib.sha256(data).hexdigest())
 set_secret("EXPECTED_HEADER_SHA", hashlib.sha256(header).hexdigest())
