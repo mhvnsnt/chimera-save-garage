@@ -150,13 +150,72 @@ Say it as label + parts, e.g.:
   Strong Lucia (V10/V11), V17 current, V8 (rejected upper body),
   Obese Pregnant (rejected — do not reuse).
 
+## The 35 sliders — full numbered list (owner asked 2026-12-18)
+
+Count check: **6 shape + 14 Muscle + 12 Weight + 3 Other = 35.**
+The 12 body areas named in chat (chest, arms, shoulders, belly,
+obliques, abs, back, butt, hips, thighs, calves, neck) are areas, not
+sliders — most areas have both a Muscle slider and a Weight slider.
+
+### Shape sliders (6)
+1. Butt: shape — 0.1..1.0, 10 stops
+2. Chest: height — −1..1, 11 stops
+3. Chest: lift — −1..1, 11 stops
+4. Chest: volume — −1..1, 21 stops
+5. Hip: height — −1..1, 11 stops
+6. Thigh: upper width — 0..1, 11 stops
+
+### Muscle sliders (14) — all 0..1, 6 stops each
+7. Muscle: back
+8. Muscle: belly (abs)
+9. Muscle: biceps
+10. Muscle: butt
+11. Muscle: calf
+12. Muscle: chest
+13. Muscle: forearm
+14. Muscle: hip
+15. Muscle: neck
+16. Muscle: obliques
+17. Muscle: shoulder
+18. Muscle: thigh
+19. Muscle: triceps
+20. Muscle: upper arm
+
+### Weight sliders (12) — all −1..1, 21 stops each
+21. Weight: back
+22. Weight: belly (depth, not width)
+23. Weight: butt
+24. Weight: calf
+25. Weight: chest
+26. Weight: forearm
+27. Weight: hip
+28. Weight: neck
+29. Weight: obliques (waist width)
+30. Weight: shoulder
+31. Weight: thigh
+32. Weight: upper arm
+
+### Other controls (3) — unnamed in editor, effect unknown
+33. Other: control 2651eb30 — −1..1, 11 stops
+34. Other: control 7de8f05d — 0.2..1, 5 stops
+35. Other: control b0eae798 — 0..1, 11 stops
+
+No pose asset exists for the 3 Other controls, so they cannot be
+rendered in isolation; leave at preset values unless testing throwaway.
+
 ## Pictures
 
-Per-part min/mid/max Lucia renders exist locally
-(`model-renders-2026-12-17/variations/`, catalogue there) but they fail
-the render gate (viewer compression/squash, chest-min tear, hip shelf)
-and must not be shown as what a part will look like in game. In-game
-profile/Fitness screenshots of the 12 named shapes are at the
-NiaMeowDB guide above. Exact per-part preview is the open preview-route
-work (EXACT_LUCIA_PREVIEW_ROUTE.md); until it passes the gate, judge
-part changes in game, one group at a time.
+Isolated renders (2026-12-18, local
+`chimera-save-garage/slider-renders-2026-12-18/renders/`): Lucia base
+body at neutral default, then each of sliders 1–32 at max ALONE with
+everything else default — front/back/side per slider, named
+`lucia_NN_<slider>_max_<view>.png`, plus `lucia_00_default_neutral_*`
+for comparison. Whole-body named shape poses also rendered
+(thin/regular/toned/muscular/heavy/heavy-extreme/muscle-heavy/
+muscle-thin/belly/belly-muscle/belly-thin/half-heavy/half-thin/
+dancer-female). These use Save Garage's own per-slider pose assets on
+the base body: the changed part is true to the pose data, but this is
+NOT his shaped Lucia (no tattoos/pink hair/slider stack) and viewer
+proportions can compress vs in game — defects named when shown.
+In-game profile/Fitness screenshots of the 12 named shapes are at the
+NiaMeowDB guide above.
