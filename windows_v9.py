@@ -192,7 +192,11 @@ def main():
         print("CURRENT_TABLE_READ True", flush=True)
         for slot,kits in records_kits(charlooks, jsav, "lucia"):
             print("OUTFIT_SLOT",slot,"kits",len(kits),kits,flush=True)
-        print("CHARLOOKS_ATTRS",[a for a in dir(charlooks) if not a.startswith("_")],flush=True)
+        print("OUTFIT_SLOTS",charlooks.OUTFIT_SLOTS,flush=True)
+        print("LOOK_PIECES_TYPE",type(charlooks.LOOK_PIECES),flush=True)
+        try:
+            print("LOOK_PIECES",charlooks.look_pieces(t) if False else "",flush=True)
+        except Exception as e: print("LP_ERR",e,flush=True)
         import re as _re
         raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode(); raw=raw+b'\n'+raw.decode('utf-16le','ignore').encode()
         for m in _re.finditer(rb'[ -~]{4,80}',raw):
