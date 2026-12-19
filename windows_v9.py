@@ -192,15 +192,12 @@ def main():
         print_table("CURRENT_SLIDERS", table)
         print("CURRENT_TABLE_READ True", flush=True)
         raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode()
-        import items,collections
-        cats=collections.Counter(v.get("cat") for v in items.ITEMS.values() if isinstance(v,dict))
-        print("CATS",cats,flush=True)
-        hits=[]
-        for k,v in items.ITEMS.items():
-            if isinstance(v,dict) and v.get("cat") in ("weapons","weapon","ammo","gear"):
-                kk=v.get("id") or (format(k,"08x") if isinstance(k,int) else k)
-                if kk and kk.encode() in raw: hits.append((kk,v.get("cat"),v.get("n")))
-        print("WEAPON_HITS",len(hits),hits[:50],flush=True)
+        for kk in (b"a0f6d6a7",b"01b42dd9"):
+            for m in list(re.finditer(kk,raw))[:2]:
+                print("WCTX",kk,raw[max(0,m.start()-300):m.start()+500],flush=True)
+        import hairdata
+        print("HAIR",[(a,type(getattr(hairdata,a)),len(getattr(hairdata,a))) for a in ("NAMES","STYLES","COLOURS")],flush=True)
+        print("HAIRNAMES",list(hairdata.NAMES.items())[:5] if isinstance(hairdata.NAMES,dict) else str(hairdata.NAMES)[:500],flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
