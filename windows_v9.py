@@ -193,7 +193,7 @@ def main():
         for slot,kits in records_kits(charlooks, jsav, "lucia"):
             print("OUTFIT_SLOT",slot,"kits",len(kits),flush=True)
         import re as _re
-        raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode()
+        raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode(); raw=raw+b'\n'+raw.decode('utf-16le','ignore').encode()
         for m in _re.finditer(rb'[ -~]{4,80}',raw):
             s=m.group().decode()
             if any(w in s.lower() for w in ('outfit','colossus','saved')):
