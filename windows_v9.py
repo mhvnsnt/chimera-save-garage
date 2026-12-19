@@ -212,8 +212,8 @@ def main():
             print("ABORT_V9_TABLE_MISMATCH", bad); return 2
         delta_layers = set(pick)
         def strip(recs):
-            return [(slot, [(k, s) for k, s in kits
-                             if charlooks.SHAPE_LAYER.get(k) not in delta_layers])
+            return [(slot, sorted([(k, s) for k, s in kits
+                             if charlooks.SHAPE_LAYER.get(k) not in delta_layers]))
                     for slot, kits in recs]
         after=records_kits(charlooks, edited_jsav, "lucia")
         if strip(lucia_before) != strip(after):
