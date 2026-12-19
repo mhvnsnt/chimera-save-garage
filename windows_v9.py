@@ -210,7 +210,7 @@ def main():
             out=[9999 if n>5 else n for n in nums]
             print("AMMO_ARRAY",len(nums),"max",max(nums),"changed",sum(1 for a,b in zip(nums,out) if a!=b),flush=True)
             return b"[["+b",".join(str(x).encode() for x in out)+b"]]},\"$0x62edb0ef\":["
-        raw2=re.sub(rb'\[\[([0-9,]+)\]\]},\"$0x62edb0ef\":\[',ammo_sub,raw)
+        raw2=re.sub(rb'\[\[([0-9,]+)\]\]},"\$0x62edb0ef":\[',ammo_sub,raw)
         edited_jsav=raw2 if isinstance(edited_jsav,(bytes,bytearray)) else raw2.decode()
 
         # Re-decode verify: table is V8 + delta, identity kits untouched.
