@@ -215,7 +215,10 @@ def main():
             return [(slot, [(k, s) for k, s in kits
                              if charlooks.SHAPE_LAYER.get(k) not in delta_layers])
                     for slot, kits in recs]
-        if strip(lucia_before) != strip(records_kits(charlooks, edited_jsav, "lucia")):
+        after=records_kits(charlooks, edited_jsav, "lucia")
+        if strip(lucia_before) != strip(after):
+            for (s1,k1),(s2,k2) in zip(strip(lucia_before),strip(after)):
+                if k1!=k2: print("KITDIFF",s1,"before",k1,"after",k2,flush=True)
             print("ABORT_IDENTITY_KITS_CHANGED"); return 2
         if jason_before != records_kits(charlooks, edited_jsav, "jason"):
             print("ABORT_JASON_RECORDS_CHANGED"); return 2
