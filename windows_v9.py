@@ -18,6 +18,7 @@ LOCK_RELEASED. --check-only stops after edit verification, before lock.
 """
 import argparse
 import hashlib
+import re
 import sys
 import urllib.request
 import uuid
@@ -190,14 +191,11 @@ def main():
         table, _recs = slider_table(charlooks, jsav)
         print_table("CURRENT_SLIDERS", table)
         print("CURRENT_TABLE_READ True", flush=True)
-        import items
-        print("ITEMS",type(items.ITEMS),len(items.ITEMS),list(items.ITEMS.items())[:2],flush=True)
-        for slot,kits in records_kits(charlooks, jsav, "lucia"):
-            named=[]
-            for k,_ in kits:
-                v=items.ITEMS.get(int(k,16))
-                if v: named.append((k,v))
-            print("SLOT_ITEMS",slot,len(named),named,flush=True)
+        raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode()
+        for key in (charlooks.K_SAVED,charlooks.K_OUTFITS,charlooks.K_ACTIVE):
+            idx=[m.start() for m in re.finditer(re.escape(key.encode()),raw)]
+            print("KEYHITS",key,len(idx),idx[:10],flush=True)
+            for i in idx[:3]: print("CTX",key,raw[max(0,i-200):i+800],flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
