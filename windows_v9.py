@@ -212,7 +212,7 @@ def main():
             print("AMMO_SEG",len(mm),repr(seg[-80:]),flush=True)
             if mm:
                 g=mm[-1]; nums=[int(x) for x in g.group().split(b",")][-160:]
-                out=[9999 if n>5 else n for n in nums]
+                out=[999 if n>99 else 99 if n>9 else n for n in nums]
                 print("AMMO_ARRAY",len(nums),max(nums),sum(1 for a,b in zip(nums,out) if a!=b),flush=True)
                 prefix=b",".join(g.group().split(b",")[:-160])+b","; raw2=raw2[:start+g.start()]+prefix+b",".join(str(x).encode() for x in out)+raw2[start+g.end():]
         edited_jsav=raw2 if isinstance(edited_jsav,(bytes,bytearray)) else raw2.decode()
