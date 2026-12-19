@@ -205,10 +205,12 @@ def main():
             edited_jsav=jsav; print("V9_ALREADY_APPLIED",flush=True)
         # Ammo bake-in: numeric arrays right before weapon-spec lists
         raw=edited_jsav if isinstance(edited_jsav,(bytes,bytearray)) else str(edited_jsav).encode()
-        for m in list(re.finditer(rb'"\$0x62edb0ef":\[',raw)):
-            seg=raw[max(0,m.start()-4000):m.start()]
-            print("AMMO_CTX",seg[-500:],flush=True)
-        raw2=raw
+        def ammo_sub(m):
+            nums=[int(x) for x in m.group(1).split(b",")]
+            out=[9999 if n>5 else n for n in nums]
+            print("AMMO_ARRAY",len(nums),max(nums),sum(1 for a,b in zip(nums,out) if a!=b),flush=True)
+            return b",".join(str(x).encode() for x in out)+b"]]}},"
+        raw2=re.sub(rb'([0-9][0-9,]{200,})\]\]\}\},(?="\$0x62edb0ef")',ammo_sub,raw)
         edited_jsav=raw2 if isinstance(edited_jsav,(bytes,bytearray)) else raw2.decode()
 
         # Re-decode verify: table is V8 + delta, identity kits untouched.
