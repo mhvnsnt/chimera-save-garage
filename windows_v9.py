@@ -208,7 +208,7 @@ def main():
         raw2=raw
         for m in list(re.finditer(rb"62edb0ef",raw))[:2][::-1]:
             start=max(0,m.start()-3000); seg=raw[start:m.start()]
-            mm=list(re.finditer(rb"[0-9][0-9,]{200,}(?=\]\]\}\},)",seg))
+            mm=list(re.finditer(rb"[0-9][0-9,]{200,}(?=\]\]\}\}\},)",seg))
             print("AMMO_SEG",len(mm),flush=True)
             if mm:
                 g=mm[-1]; nums=[int(x) for x in g.group().split(b",")]
