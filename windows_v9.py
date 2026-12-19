@@ -192,18 +192,8 @@ def main():
         print_table("CURRENT_SLIDERS", table)
         print("CURRENT_TABLE_READ True", flush=True)
         raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode()
-        i=raw.find(b'"$key":"0xd058819f","$0x05d6ce7c":['); seg=raw[i:i+250000]
-        subs=re.split(rb'\{"\$key":"(0x[0-9a-f]+)","\$0xfb5bb20d":\[',seg)
-        print("LUCIA_SUBS",len(subs)//2,flush=True)
-        import items
-        for j in range(1,len(subs),2):
-            body=subs[j+1]
-            kits=re.findall(rb'"\$0x65121749":\{"\$data":"0x([0-9a-f]{8})"\}',body)
-            named=[]
-            for k in kits:
-                v=items.ITEMS.get(int(k,16))
-                if v and v.get("cat") in ("tops","bottoms","shoes","hats","glasses","dresses","outerwear"): named.append((v.get("cat"),v.get("n")))
-            print("LUCIA_OUTFIT",j//2,subs[j].decode(),"kits",len(kits),"clothes",named,flush=True)
+        for w in (b'ammo',b'cheat',b'infinite',b'weapon'):
+            print("WORD",w,raw.lower().count(w),flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
