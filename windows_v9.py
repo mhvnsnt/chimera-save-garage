@@ -192,10 +192,16 @@ def main():
         print("CURRENT_TABLE_READ True", flush=True)
         for slot,kits in records_kits(charlooks, jsav, "lucia"):
             print("OUTFIT_SLOT",slot,"kits",len(kits),kits,flush=True)
-        for modname in ("garmentdata","outfitdata","hairdata"):
-            try:
-                m=__import__(modname); print("MOD",modname,[a for a in dir(m) if not a.startswith("_")],flush=True)
-            except Exception as e: print("MODERR",modname,e,flush=True)
+        import outfitdata as od
+        print("OD",[(a,type(getattr(od,a)),len(getattr(od,a)) if hasattr(getattr(od,a),"__len__") else "") for a in ("NAMES","OUTFITS","SHOWN_LABELS","SLOTS","TYPES")],flush=True)
+        for a in ("NAMES","OUTFITS","SHOWN_LABELS"):
+            v=getattr(od,a); print("ODVAL",a,list(v.items())[:2] if isinstance(v,dict) else str(v)[:400],flush=True)
+        for slot,kits in records_kits(charlooks, jsav, "lucia"):
+            named=[]
+            for k,_ in kits:
+                for mp in (od.NAMES,od.OUTFITS,od.SHOWN_LABELS):
+                    if isinstance(mp,dict) and k in mp: named.append((k,mp[k]));break
+            print("SLOT_NAMED",slot,len(named),named,flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
