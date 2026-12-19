@@ -192,6 +192,12 @@ def main():
         print("CURRENT_TABLE_READ True", flush=True)
         for slot,kits in records_kits(charlooks, jsav, "lucia"):
             print("OUTFIT_SLOT",slot,"kits",len(kits),flush=True)
+        import re as _re
+        raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode()
+        for m in _re.finditer(rb'[ -~]{4,80}',raw):
+            s=m.group().decode()
+            if any(w in s.lower() for w in ('outfit','colossus','saved')):
+                print("LABEL",s,flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
