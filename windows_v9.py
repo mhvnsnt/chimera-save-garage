@@ -192,10 +192,18 @@ def main():
         print_table("CURRENT_SLIDERS", table)
         print("CURRENT_TABLE_READ True", flush=True)
         raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode()
-        for key in (charlooks.K_SAVED,charlooks.K_OUTFITS,charlooks.K_ACTIVE):
-            idx=[m.start() for m in re.finditer(re.escape(key.encode()),raw)]
-            print("KEYHITS",key,len(idx),idx[:10],flush=True)
-            for i in idx[:3]: print("CTX",key,raw[max(0,i-200):i+800],flush=True)
+        i=raw.find(b'"$0x32fe6867":['); seg=raw[i:i+200000]
+        entries=re.split(rb'\{"\$key":"(0x[0-9a-f]+)","\$0x05d6ce7c":\[',seg)
+        print("SAVED_ENTRIES",len(entries)//2,flush=True)
+        import items
+        for j in range(1,len(entries),2):
+            body=entries[j+1][:60000]
+            kits=re.findall(rb'"\$0x65121749":\{"\$data":"0x([0-9a-f]{8})"\}',body)
+            named=[]
+            for k in kits:
+                v=items.ITEMS.get(int(k,16))
+                if v: named.append((k.decode(),v.get("cat"),v.get("n")))
+            print("SAVED_SLOT",entries[j].decode(),"kits",len(kits),"named",named,flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
