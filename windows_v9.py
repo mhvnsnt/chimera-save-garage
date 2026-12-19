@@ -198,7 +198,7 @@ def main():
             for o in od.OUTFITS:
                 ok={x[0] for x in o.get("kits",[])}
                 if ok: best.append((len(ks&ok),len(ok),o.get("who"),o.get("name"),o.get("slot")))
-            best.sort(reverse=True)
+            best.sort(key=lambda x:(x[0],x[1]),reverse=True)
             print("SLOT_MATCH",slot,best[:5],flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
