@@ -192,17 +192,15 @@ def main():
         print("CURRENT_TABLE_READ True", flush=True)
         for slot,kits in records_kits(charlooks, jsav, "lucia"):
             print("OUTFIT_SLOT",slot,"kits",len(kits),kits,flush=True)
-        print("OUTFIT_SLOTS",charlooks.OUTFIT_SLOTS,flush=True)
-        print("LOOK_PIECES_TYPE",type(charlooks.LOOK_PIECES),flush=True)
-        try:
-            print("LOOK_PIECES",charlooks.look_pieces(t) if False else "",flush=True)
-        except Exception as e: print("LP_ERR",e,flush=True)
-        import re as _re
-        raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode(); raw=raw+b'\n'+raw.decode('utf-16le','ignore').encode()
-        for m in _re.finditer(rb'[ -~]{4,80}',raw):
-            s=m.group().decode()
-            if any(w in s.lower() for w in ('outfit','colossus','saved')):
-                print("LABEL",s,flush=True)
+        for name in ("LOOK_PIECES","PIECE_KITS","KIT","LOOKS","OUTFIT_STATES","SAVE_LOOKS"):
+            v=getattr(charlooks,name,None)
+            print("MAP",name,type(v),len(v) if hasattr(v,"__len__") else "",list(v.items())[:3] if isinstance(v,dict) else str(v)[:300],flush=True)
+        for slot,kits in records_kits(charlooks, jsav, "lucia"):
+            names=[]
+            for k,_ in kits:
+                for mp in (charlooks.LOOK_PIECES,charlooks.PIECE_KITS):
+                    if isinstance(mp,dict) and k in mp: names.append((k,mp[k]));break
+            print("SLOT_NAMED",slot,names,flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
