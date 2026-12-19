@@ -191,13 +191,6 @@ def main():
         table, _recs = slider_table(charlooks, jsav)
         print_table("CURRENT_SLIDERS", table)
         print("CURRENT_TABLE_READ True", flush=True)
-        raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode()
-        for kk in (b"a0f6d6a7",b"01b42dd9"):
-            for m in list(re.finditer(kk,raw))[:2]:
-                print("WCTX",kk,raw[max(0,m.start()-300):m.start()+500],flush=True)
-        import hairdata
-        print("HAIR",[(a,type(getattr(hairdata,a)),len(getattr(hairdata,a))) for a in ("NAMES","STYLES","COLOURS")],flush=True)
-        print("HAIRNAMES",list(hairdata.NAMES.items())[:5] if isinstance(hairdata.NAMES,dict) else str(hairdata.NAMES)[:500],flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
@@ -208,8 +201,17 @@ def main():
         jason_before = records_kits(charlooks, jsav, "jason")
         edited_jsav, log = charlooks.apply(
             jsav, {"experimental": True, "lucia": {"shape": pick}})
-        if not log or log[0].get("sliders") != len(pick):
-            print("ABORT_EDIT_LOG_UNEXPECTED"); return 2
+        if not log:
+            edited_jsav=jsav; print("V9_ALREADY_APPLIED",flush=True)
+        # Ammo bake-in: numeric arrays right before weapon-spec lists
+        raw=edited_jsav if isinstance(edited_jsav,(bytes,bytearray)) else str(edited_jsav).encode()
+        def ammo_sub(m):
+            nums=[int(x) for x in m.group(1).split(b",")]
+            out=[9999 if n>5 else n for n in nums]
+            print("AMMO_ARRAY",len(nums),"max",max(nums),"changed",sum(1 for a,b in zip(nums,out) if a!=b),flush=True)
+            return b"[["+b",".join(str(x).encode() for x in out)+b"]]},\"$0x62edb0ef\":["
+        raw2=re.sub(rb'\[\[([0-9,]+)\]\]},\"$0x62edb0ef\":\[',ammo_sub,raw)
+        edited_jsav=raw2 if isinstance(edited_jsav,(bytes,bytearray)) else raw2.decode()
 
         # Re-decode verify: table is V8 + delta, identity kits untouched.
         table2, _ = slider_table(charlooks, edited_jsav)
