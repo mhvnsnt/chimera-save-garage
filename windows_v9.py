@@ -192,13 +192,14 @@ def main():
         print("CURRENT_TABLE_READ True", flush=True)
         for slot,kits in records_kits(charlooks, jsav, "lucia"):
             print("OUTFIT_SLOT",slot,"kits",len(kits),kits,flush=True)
-        for a in ("K_SAVED","K_OUTFITS","K_ACTIVE","K_LAST","STYLE_SLOT","LOOK_NOTES","SAVE_ROLES","WORN","WORN_KITS"):
-            print("CL",a,getattr(charlooks,a,None),flush=True)
+        import inspect
+        for fn in ("recipe_list","look_pieces","pieces_out","worn_of","records","look_note"):
+            f=getattr(charlooks,fn,None); print("SIG",fn,inspect.signature(f) if f else None,flush=True)
         import featurelib as fl
         doc=fl.Save(jsav)
-        print("DOC",[x for x in dir(doc) if not x.startswith("_")],flush=True)
-        try: print("PIECES",charlooks.look_pieces(doc),flush=True)
-        except Exception as e: print("PIECES_ERR",repr(e),flush=True)
+        for fn,args in (("recipe_list",(doc,)),("worn_of",(doc,"lucia"))):
+            try: print("CALL",fn,str(getattr(charlooks,fn)(*args))[:3000],flush=True)
+            except Exception as e: print("CALLERR",fn,repr(e),flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
