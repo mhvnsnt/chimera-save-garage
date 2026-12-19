@@ -193,15 +193,13 @@ def main():
         for slot,kits in records_kits(charlooks, jsav, "lucia"):
             print("OUTFIT_SLOT",slot,"kits",len(kits),kits,flush=True)
         import outfitdata as od
-        print("OD",[(a,type(getattr(od,a)),len(getattr(od,a)) if hasattr(getattr(od,a),"__len__") else "") for a in ("NAMES","OUTFITS","SHOWN_LABELS","SLOTS","TYPES")],flush=True)
-        for a in ("NAMES","OUTFITS","SHOWN_LABELS"):
-            v=getattr(od,a); print("ODVAL",a,list(v.items())[:2] if isinstance(v,dict) else str(v)[:400],flush=True)
         for slot,kits in records_kits(charlooks, jsav, "lucia"):
-            named=[]
-            for k,_ in kits:
-                for mp in (od.NAMES,od.OUTFITS,od.SHOWN_LABELS):
-                    if isinstance(mp,dict) and k in mp: named.append((k,mp[k]));break
-            print("SLOT_NAMED",slot,len(named),named,flush=True)
+            ks={k for k,_ in kits}; best=[]
+            for o in od.OUTFITS:
+                ok={x[0] for x in o.get("kits",[])}
+                if ok: best.append((len(ks&ok),len(ok),o.get("who"),o.get("name"),o.get("slot")))
+            best.sort(reverse=True)
+            print("SLOT_MATCH",slot,best[:5],flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
