@@ -192,15 +192,10 @@ def main():
         print("CURRENT_TABLE_READ True", flush=True)
         for slot,kits in records_kits(charlooks, jsav, "lucia"):
             print("OUTFIT_SLOT",slot,"kits",len(kits),kits,flush=True)
-        for name in ("LOOK_PIECES","PIECE_KITS","KIT","LOOKS","OUTFIT_STATES","SAVE_LOOKS"):
-            v=getattr(charlooks,name,None)
-            print("MAP",name,type(v),len(v) if hasattr(v,"__len__") else "",list(v.items())[:3] if isinstance(v,dict) else str(v)[:300],flush=True)
-        for slot,kits in records_kits(charlooks, jsav, "lucia"):
-            names=[]
-            for k,_ in kits:
-                for mp in (charlooks.LOOK_PIECES,charlooks.PIECE_KITS):
-                    if isinstance(mp,dict) and k in mp: names.append((k,mp[k]));break
-            print("SLOT_NAMED",slot,names,flush=True)
+        for modname in ("garmentdata","outfitdata","hairdata"):
+            try:
+                m=__import__(modname); print("MOD",modname,[a for a in dir(m) if not a.startswith("_")],flush=True)
+            except Exception as e: print("MODERR",modname,e,flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
