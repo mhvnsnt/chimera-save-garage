@@ -190,12 +190,14 @@ def main():
         table, _recs = slider_table(charlooks, jsav)
         print_table("CURRENT_SLIDERS", table)
         print("CURRENT_TABLE_READ True", flush=True)
-        import inspect
-        for fn in ("read","plan","apply","look_pieces","pieces_out","worn_styles_out"):
-            f=getattr(charlooks,fn,None)
-            try: src=inspect.getsource(f)
-            except Exception as e: src=repr(e)
-            print("SRC",fn,src[:1800].replace(chr(10)," | "),flush=True)
+        import items
+        print("ITEMS",type(items.ITEMS),len(items.ITEMS),list(items.ITEMS.items())[:2],flush=True)
+        for slot,kits in records_kits(charlooks, jsav, "lucia"):
+            named=[]
+            for k,_ in kits:
+                v=items.ITEMS.get(int(k,16))
+                if v: named.append((k,v))
+            print("SLOT_ITEMS",slot,len(named),named,flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
