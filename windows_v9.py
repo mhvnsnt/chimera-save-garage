@@ -192,8 +192,15 @@ def main():
         print_table("CURRENT_SLIDERS", table)
         print("CURRENT_TABLE_READ True", flush=True)
         raw=jsav if isinstance(jsav,(bytes,bytearray)) else str(jsav).encode()
-        for w in (b'ammo',b'cheat',b'infinite',b'weapon'):
-            print("WORD",w,raw.lower().count(w),flush=True)
+        import items,collections
+        cats=collections.Counter(v.get("cat") for v in items.ITEMS.values() if isinstance(v,dict))
+        print("CATS",cats,flush=True)
+        hits=[]
+        for k,v in items.ITEMS.items():
+            if isinstance(v,dict) and v.get("cat") in ("weapons","weapon","ammo","gear"):
+                kk=v.get("id") or (format(k,"08x") if isinstance(k,int) else k)
+                if kk and kk.encode() in raw: hits.append((kk,v.get("cat"),v.get("n")))
+        print("WEAPON_HITS",len(hits),hits[:50],flush=True)
 
         # Built route only: charlooks.apply body-sliders pick {layer: kit}.
         pick = {}
