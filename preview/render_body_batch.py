@@ -114,6 +114,7 @@ for label, prim_ranges in by_label.items():
         used_objs.add(id(match)); pairs.append((match, r))
     for obj, r in pairs:
         start, count = r["start"], r["count"]
+        if count == 0: continue  # zero-vertex prim (Jason base)
         cur = np.empty(count * 3, dtype=np.float32)
         obj.data.vertices.foreach_get("co", cur)
         cur = cur.reshape(count, 3).astype(np.float64)

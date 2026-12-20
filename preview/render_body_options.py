@@ -35,7 +35,7 @@ import current_save_preview as C
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "options-2026-12-20" / "body-v26"
-WORK = OUT / "_work"
+WORK = OUT / ("_work" + os.environ.get("SG_WORK_SUFFIX",""))
 BLENDER = os.path.expanduser("~/workspace/tools/blender402/blender")
 
 SHAPE6 = ["Butt: shape", "Chest: height", "Chest: lift", "Chest: volume",
@@ -229,9 +229,11 @@ class Asset:
             write(pr["pos_acc"], newp.astype(np.float32))
             if newn is not None:
                 na = g["accessors"][pr["nor_acc"]]
-                if na.get("normalized") and na["componentType"] == 5122:
+                if na.get("normalized") and na["componentType"] in (5120, 5121, 5122, 5123):
+                    _scale = {5120:127, 5121:127, 5122:32767, 5123:32767}[na["componentType"]]
+                    _dt = {5120:np.int8, 5121:np.uint8, 5122:np.int16, 5123:np.uint16}[na["componentType"]]
                     write(pr["nor_acc"],
-                          np.clip(newn * 32767, -32767, 32767).astype(np.int16))
+                          np.clip(newn * _scale, -_scale, _scale).astype(_dt))
                 else:
                     write(pr["nor_acc"], newn.astype(np.float32))
         for mesh in g["meshes"]:
@@ -395,7 +397,9 @@ class Char:
         # chunked Blender sessions (12 variants) with retry: OOM/load spikes
         # from parallel lanes must not lose all progress; existing PNGs skipped.
         env = dict(os.environ, SG_RES="640")
+        _chunks = os.environ.get("SG_CHUNKS","")
         for ci in range(0, len(variants), 6):
+            if _chunks and ci not in [int(x) for x in _chunks.split(",")]: continue
             chunk = variants[ci:ci + 6]
             if all((OUT / f"{v['id']}_{view}.png").exists()
                    for v in chunk for view in v["views"]):
@@ -587,7 +591,7 @@ def main():
         else:
             for who in ("lucia", "jason"):
                 Char(who).render_batch([v for v in variants if v["who"] == who])
-    if not args.only:
+    if not args.only and not os.environ.get("SG_CHUNKS"):
         make_sheets(variants, lucia_cur)
         manifest = dict(
             lucia_current_sliders=lucia_cur,
