@@ -16,3 +16,6 @@ Untested on console for these looks (generated); barber/mirror/story hair change
 Lucia muscle 4 (5/5 Max Enhanced, had dropped to 3 in play) weight0 body16 Bodybuilder; bodybuilder arms biceps/triceps/forearm/upper arm/shoulder/neck 1.0; weight hip/butt/thigh 0.2/0.2/0.3 (exact .21/.23/.31, kits step .1); outfits preserved from newest save; guns all both, ammo full, cheats 62/62, masks missing {'lucia': [], 'jason': ['19755ec5']} -> {'lucia': (24, 24, []), 'jason': (28, 28, [])}.
 True infinite ammo cannot store active; max save equivalent only.
 Script work-inventory/make_edit_v33_rebased.py
+
+## Upload verified 2026-12-22
+Run 51007835951 CLOUD_ETAG_MATCH True READBACK_OK UPLOAD_VERIFIED. Load manual save, switch character, load again if hair not showing. First attempt run 51007005504 failed safe data sha mismatch (chunk secret TLS), cloud unchanged, chunk re-set then verified.
