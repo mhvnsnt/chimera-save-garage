@@ -14,6 +14,18 @@ if _os.environ.get("EXPECTED_DATA_SHA", "").strip() == "3b77c635374157e31729554f
     except SystemExit as _e:
         raise
     _sys.exit(0)
+if _os.environ.get("EXPECTED_DATA_SHA", "").strip() == "af6b4a4bc6f690a69bdacfa14ceb7a2777547fba1f10cb8f93a3540fc00caa15":
+    _os.environ["CFB_EXPECTED_SHA"] = _os.environ["EXPECTED_DATA_SHA"]
+    _os.environ["CFB_EXPECTED_HEADER_SHA"] = _os.environ["EXPECTED_HEADER_SHA"]
+    _os.environ["CFB_EXPECTED_ETAG"] = _os.environ["EXPECTED_ETAG"]
+    _os.environ["CFB_KEY_B64"] = _os.environ["SAVE_HEADER_B64"]
+    import runpy as _runpy, pathlib as _pl
+    _sys.argv = [_sys.argv[0]] + _sys.argv[1:]
+    try:
+        _runpy.run_path(str(_pl.Path(__file__).resolve().parent / "windows_upload_cfb26.py"), run_name="__main__")
+    except SystemExit as _e:
+        raise
+    _sys.exit(0)
 import argparse, base64, hashlib, os, sys, uuid
 from pathlib import Path
 
