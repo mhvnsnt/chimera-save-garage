@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
-"""Windows runner: upload edited SARC0014 via Save Garage broker. Secrets via env only."""
+"""Windows runner: upload edited save via Save Garage broker. Secrets via env only.
+Tekken 8 branch when EXPECTED_DATA_SHA is the edited global1 sha: payload is the
+encrypted blob in this repo + key in SAVE_HEADER_B64 secret; GTA path unchanged."""
+import os as _os, sys as _sys
+if _os.environ.get("EXPECTED_DATA_SHA", "").strip() == "e539c324d0632feb7dd45edc6efaf429b91433c85a8f266014fb0eb7861022a3":
+    _os.environ["TEKKEN_EXPECTED_SHA"] = _os.environ["EXPECTED_DATA_SHA"]
+    _os.environ["TEKKEN_EXPECTED_ETAG"] = _os.environ["EXPECTED_ETAG"]
+    _os.environ["TEKKEN_KEY_B64"] = _os.environ["SAVE_HEADER_B64"]
+    import runpy as _runpy, pathlib as _pl
+    _sys.argv = [_sys.argv[0]] + _sys.argv[1:]
+    try:
+        _runpy.run_path(str(_pl.Path(__file__).resolve().parent / "windows_upload_tekken.py"), run_name="__main__")
+    except SystemExit as _e:
+        raise
+    _sys.exit(0)
 import argparse, base64, hashlib, os, sys, uuid
 from pathlib import Path
 
