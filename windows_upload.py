@@ -3,7 +3,7 @@
 Tekken 8 branch when EXPECTED_DATA_SHA is the edited global1 sha: payload is the
 encrypted blob in this repo + key in SAVE_HEADER_B64 secret; GTA path unchanged."""
 import os as _os, sys as _sys
-if _os.environ.get("EXPECTED_DATA_SHA", "").strip() == "bb2d2ec6948fe9c0d94ee6d22ffa03cfd84dfc6e2c4397f5e2a2f270a2183926":
+if _os.environ.get("EXPECTED_DATA_SHA", "").strip() == "3b77c635374157e31729554f269f250b74769af84a64cadfe091a27fb069ac2e":
     _os.environ["TEKKEN_EXPECTED_SHA"] = _os.environ["EXPECTED_DATA_SHA"]
     _os.environ["TEKKEN_EXPECTED_ETAG"] = _os.environ["EXPECTED_ETAG"]
     _os.environ["TEKKEN_KEY_B64"] = _os.environ["SAVE_HEADER_B64"]
