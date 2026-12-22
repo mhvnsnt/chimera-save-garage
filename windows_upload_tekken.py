@@ -40,10 +40,30 @@ def retarget(sg):
     broker_ps1.write_text(text, encoding="utf-8")
     print("RETARGET_OK tekken8", flush=True)
 
+def decrypt_payload(key):
+    """nonce(16) + mac(32) + ciphertext; HMAC-SHA256 CTR, encrypt-then-MAC."""
+    import hashlib as _h, hmac as _hm, struct as _st
+    enc_path = Path(__file__).resolve().parent / "tekken8" / "global1_2026-12-22.enc"
+    blob = enc_path.read_bytes()
+    nonce, mac, ct = blob[:16], blob[16:48], blob[48:]
+    enc_key = _hm.new(key, b"tekken8-enc", _h.sha256).digest()
+    mac_key = _hm.new(key, b"tekken8-mac", _h.sha256).digest()
+    expect = _hm.new(mac_key, nonce + ct, _h.sha256).digest()
+    assert _hm.compare_digest(mac, expect), "payload MAC mismatch"
+    out = bytearray()
+    for i in range((len(ct) + 31) // 32):
+        ks = _hm.new(enc_key, nonce + _st.pack(">Q", i), _h.sha256).digest()
+        out += bytes(a ^ b for a, b in zip(ct[i*32:(i+1)*32], ks))
+    return bytes(out)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--sg", required=True); a = ap.parse_args()
     sg = Path(a.sg).resolve()
-    data = base64.b64decode("".join(os.environ[f"TEKKEN_DATA_{i:02d}"] for i in range(CHUNKS)))
+    if os.environ.get("TEKKEN_KEY_B64"):
+        data = decrypt_payload(base64.b64decode(os.environ["TEKKEN_KEY_B64"]))
+    else:
+        data = base64.b64decode("".join(os.environ[f"TEKKEN_DATA_{i:02d}"] for i in range(CHUNKS)))
     assert sha(data) == EXPECTED_SHA, "payload sha mismatch"
     print("PAYLOAD_OK", len(data), flush=True)
     retarget(sg)
