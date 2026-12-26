@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Windows runner: upload WWE 2K26 candidate atoms via Save Garage broker.
+Payload encrypted bundle in repo wwe/payload.enc, key/etag/atom-sha via env
+secrets. Container WWE2K26,savedgame. Etag guard before/under lock, abort on
+change. New atoms appended to manifest copying existing item shape.
+Read-back sha verified per atom."""
+import argparse, base64, copy, hashlib, hmac, json, os, struct, sys, uuid
+from pathlib import Path
+
+EXPECTED_ETAG = os.environ["WWE_EXPECTED_ETAG"].strip().strip('"')
+ATOMS = json.loads(os.environ["WWE_ATOMS_JSON"])  # [{name,size,sha256}]
+CONTAINER = "WWE2K26,savedgame"
+TITLE_ID = "2022801826"
+SCID = "00000000-0000-0000-0000-0000789181a2"
+PFN = "79ACB67D.WWE2K26forXSX_yn88nk35a38zw"
+
+def sha(b): return hashlib.sha256(b).hexdigest()
+
+def retarget(sg):
+    common = sg / "engine" / "xbox_cloud" / "common.py"
+    text = common.read_text(encoding="utf-8")
+    for old, new in [
+        ("'2035456122'", f"'{TITLE_ID}'"),
+        ("'7952987a'", "'789181a2'"),
+        ("'Grand Theft Auto VI'", "'WWE 2K26'"),
+        ("'RockstarGamesInc.28872443D20A7_k2ss7vbb13xte'", f"'{PFN}'"),
+        ("'00000000-0000-0000-0000-00007952987a'", f"'{SCID}'"),
+    ]:
+        assert old in text, f"common.py constant not found: {old}"
+        text = text.replace(old, new)
+    common.write_text(text, encoding="utf-8")
+    broker_ps1 = sg / "engine" / "xbox_cloud" / "windows" / "native_storage_broker.ps1"
+    text = broker_ps1.read_text(encoding="utf-8-sig")
+    assert "7952987a" in text and "2035456122" in text
+    text = text.replace("7952987a", "789181a2").replace("2035456122", TITLE_ID)
+    broker_ps1.write_text(text, encoding="utf-8")
+    print("RETARGET_OK wwe2k26", flush=True)
+
+def decrypt_payload(key):
+    blob = (Path(__file__).resolve().parent / "wwe" / "payload.enc").read_bytes()
+    nonce, mac, ct = blob[:16], blob[16:48], blob[48:]
+    enc_key = hmac.new(key, b"wwe2k26-enc", hashlib.sha256).digest()
+    mac_key = hmac.new(key, b"wwe2k26-mac", hashlib.sha256).digest()
+    assert hmac.compare_digest(mac, hmac.new(mac_key, nonce + ct, hashlib.sha256).digest())
+    out = bytearray()
+    for i in range((len(ct) + 31) // 32):
+        ks = hmac.new(enc_key, nonce + struct.pack(">Q", i), hashlib.sha256).digest()
+        out += bytes(a ^ b for a, b in zip(ct[i*32:(i+1)*32], ks))
+    return bytes(out)
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--sg", required=True); a = ap.parse_args()
+    sg = Path(a.sg).resolve()
+    plain = decrypt_payload(base64.b64decode(os.environ["WWE_KEY_B64"]))
+    payloads = {}; off = 0
+    for spec in ATOMS:
+        raw = plain[off:off+spec["size"]]; off += spec["size"]
+        assert len(raw) == spec["size"] and sha(raw) == spec["sha256"], spec["name"]
+        payloads[spec["name"]] = raw
+    assert off == len(plain)
+    print("PAYLOAD_OK", len(plain), list(payloads), flush=True)
+    retarget(sg); sys.path.insert(0, str(sg))
+    from engine.xbox_cloud import native_bridge, discovery
+    from engine.xbox_cloud.native_bridge import NativeIdentity
+    from engine.xbox_cloud.storage import Storage, atoms_of, rebuild_manifest, reference_fingerprint
+    from engine.xbox_cloud.transport import Transport
+    work = Path.cwd() / "broker-data"; work.mkdir(exist_ok=True)
+    scripts = sg / "engine" / "xbox_cloud" / "windows"
+    broker = native_bridge.start(None, data_dir=work, scripts_dir=scripts,
+                                 log=lambda m: print("BROKER_LOG", str(m)[:200], flush=True))
+    print("BROKER_SIGNED_IN", bool(broker.state.get("xuid")), flush=True)
+    try:
+        games = discovery.discover(broker, {}); target = games[0]["target"]
+        print("TARGET", target.get("name"), target.get("title_id"), target.get("scid"), target.get("pfn"), flush=True)
+        assert str(target.get("title_id")) == TITLE_ID
+        assert str(target.get("scid", "")).lower() == SCID
+        assert target.get("pfn") == PFN
+        broker.close()
+        broker = native_bridge.start(target, data_dir=work, scripts_dir=scripts,
+                                     log=lambda m: print("BROKER_LOG", str(m)[:200], flush=True))
+        identity = NativeIdentity(broker)
+        storage = Storage(Transport(broker), identity, target, lock_file=work / "locks.json")
+        containers, _ = storage.list_containers()
+        cont = next((c for c in containers if c.get("fileName") == CONTAINER), None)
+        assert cont, "container not found"
+        manifest, resp = storage.manifest(CONTAINER)
+        etag = (resp.headers.get("etag") or cont.get("etag") or "").strip('"')
+        print("CLOUD_ETAG_MATCH", etag == EXPECTED_ETAG, flush=True)
+        if etag != EXPECTED_ETAG:
+            print("ABORT_ETAG_CHANGED no upload attempted", flush=True); return 2
+        locked = False; updated = False
+        try:
+            try:
+                storage.acquire_lock(); locked = True; print("LOCK_OK", flush=True)
+            except Exception as e:
+                print("LOCK_FAILED", type(e).__name__, str(e)[:300], flush=True); return 3
+            manifest2, resp2 = storage.manifest(CONTAINER)
+            etag2 = (resp2.headers.get("etag") or "").strip('"')
+            if etag2 and etag2 != EXPECTED_ETAG:
+                print("ABORT_ETAG_CHANGED_UNDER_LOCK", flush=True); return 2
+            existing = {x["name"] for x in atoms_of(manifest2)}
+            repl = {}; new_items = []
+            for name, raw in payloads.items():
+                atom = str(uuid.uuid4()).upper()
+                storage.upload_atom(atom, raw, lambda *x, **k: print("ATOM", x[0] if x else "", flush=True))
+                if name in existing:
+                    repl[name] = {"atom": atom + ",binary", "size": len(raw)}
+                else:
+                    new_items.append((name, atom + ",binary", len(raw)))
+            intended = rebuild_manifest(manifest2, repl) if repl else copy.deepcopy(manifest2)
+            if new_items:
+                key = "atoms" if "atoms" in intended else "Atoms"
+                raw_atoms = intended[key]
+                if isinstance(raw_atoms, dict):
+                    for name, atom, size in new_items: raw_atoms[name] = atom
+                else:
+                    template = copy.deepcopy(raw_atoms[0])
+                    for name, atom, size in new_items:
+                        item = copy.deepcopy(template)
+                        item["name" if "name" in item else "Name"] = name
+                        item["atom" if "atom" in item else "Atom"] = atom
+                        item["size" if "Size" not in item else "Size"] = size
+                        raw_atoms.append(item)
+                atoms_of(intended)
+            storage.update(cont, intended, resp2.headers.get("etag") or f'"{EXPECTED_ETAG}"')
+            updated = True; print("UPDATE_OK", flush=True)
+            returned, rresp = storage.manifest(CONTAINER)
+            print("NEW_ETAG", (rresp.headers.get("etag") or "").strip('"'), flush=True)
+            assert reference_fingerprint(returned) == reference_fingerprint(intended)
+            want = {s["name"]: s["sha256"] for s in ATOMS}
+            seen = set()
+            for at in atoms_of(returned):
+                if at["name"] in want:
+                    raw = storage.download(at["atom"]); seen.add(at["name"])
+                    print("READBACK", at["name"], len(raw), sha(raw), flush=True)
+                    assert sha(raw) == want[at["name"]]
+                    print("READBACK_OK", at["name"], flush=True)
+            assert seen == set(want), seen
+            print("UPLOAD_VERIFIED", flush=True); return 0
+        finally:
+            if locked or getattr(storage, "lock_ext", None):
+                try: storage.release_lock(uploaded=updated); print("LOCK_RELEASED", flush=True)
+                except Exception as e: print("LOCK_RELEASE_FAILED", type(e).__name__, flush=True)
+    finally:
+        try: broker.close()
+        except Exception: pass
+
+if __name__ == "__main__":
+    try: sys.exit(main())
+    except Exception as e:
+        print("UPLOAD_FAILED", type(e).__name__, str(e)[:300], flush=True); sys.exit(1)
