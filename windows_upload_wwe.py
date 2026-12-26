@@ -37,7 +37,7 @@ def retarget(sg):
     print("RETARGET_OK wwe2k26", flush=True)
 
 def decrypt_payload(key):
-    blob = (Path(__file__).resolve().parent / "wwe" / "payload.enc").read_bytes()
+    blob = (Path(__file__).resolve().parent / "wwe" / os.environ.get("WWE_PAYLOAD_FILE", "payload.enc")).read_bytes()
     nonce, mac, ct = blob[:16], blob[16:48], blob[48:]
     enc_key = hmac.new(key, b"wwe2k26-enc", hashlib.sha256).digest()
     mac_key = hmac.new(key, b"wwe2k26-mac", hashlib.sha256).digest()

@@ -26,6 +26,16 @@ if _os.environ.get("EXPECTED_DATA_SHA", "").strip() == "af6b4a4bc6f690a69bdacfa1
     except SystemExit as _e:
         raise
     _sys.exit(0)
+if _os.environ.get("EXPECTED_DATA_SHA", "").strip() == "5e46d4a015fc585520cee4a2a9d22d8e570ab7c784a69fac6d7c36132d7b65d4":
+    _os.environ["WWE_EXPECTED_ETAG"] = _os.environ["EXPECTED_ETAG"]
+    _os.environ["WWE_KEY_B64"] = _os.environ["SAVE_HEADER_B64"]
+    _os.environ["WWE_ATOMS_JSON"] = '[{"name":"blob_44_00","size":77453,"sha256":"5e46d4a015fc585520cee4a2a9d22d8e570ab7c784a69fac6d7c36132d7b65d4"},{"name":"contents_file_b.bin","size":723576,"sha256":"66b7a57a5f75c6505a01b109406ca051c0fd5250aeb3ecb34354235efcc03aa1"}]'
+    import runpy as _runpy, pathlib as _pl
+    try:
+        _runpy.run_path(str(_pl.Path(__file__).resolve().parent / "windows_upload_wwe.py"), run_name="__main__")
+    except SystemExit as _e:
+        raise
+    _sys.exit(0)
 import argparse, base64, hashlib, os, sys, uuid
 from pathlib import Path
 
