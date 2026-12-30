@@ -51,13 +51,13 @@ def decrypt_payload(key):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--sg", required=True); a = ap.parse_args()
     sg = Path(a.sg).resolve()
-    plain = decrypt_payload(base64.b64decode(os.environ["WWE_KEY_B64"]))
+    plain = b"" if EXPECTED_ETAG == "PULL_ONLY" else decrypt_payload(base64.b64decode(os.environ["WWE_KEY_B64"]))
     payloads = {}; off = 0
-    for spec in ATOMS:
+    for spec in ([] if EXPECTED_ETAG == "PULL_ONLY" else ATOMS):
         raw = plain[off:off+spec["size"]]; off += spec["size"]
         assert len(raw) == spec["size"] and sha(raw) == spec["sha256"], spec["name"]
         payloads[spec["name"]] = raw
-    assert off == len(plain)
+    assert EXPECTED_ETAG == "PULL_ONLY" or off == len(plain)
     print("PAYLOAD_OK", len(plain), list(payloads), flush=True)
     retarget(sg); sys.path.insert(0, str(sg))
     from engine.xbox_cloud import native_bridge, discovery
@@ -85,7 +85,33 @@ def main():
         assert cont, "container not found"
         manifest, resp = storage.manifest(CONTAINER)
         etag = (resp.headers.get("etag") or cont.get("etag") or "").strip('"')
+        print("CLOUD_ETAG", etag, flush=True)
         print("CLOUD_ETAG_MATCH", etag == EXPECTED_ETAG, flush=True)
+        if EXPECTED_ETAG == "PULL_ONLY":
+            # GET-only pull (Muse Fringe): no lock, no upload, no update.
+            bundle = {"etag": etag, "atoms": [{"name": x["name"], "size": x.get("size")} for x in atoms_of(manifest)], "files": {}}
+            for name in ["contents_file_a.bin", "contents_file_b.bin"]:
+                at = next(x for x in atoms_of(manifest) if x["name"] == name)
+                raw = storage.download(at["atom"])
+                gen = struct.unpack_from("<I", raw, 8)[0]
+                print("PULLED", name, len(raw), sha(raw), "gen", gen, flush=True)
+                bundle["files"][name] = base64.b64encode(raw).decode()
+            plain = json.dumps(bundle).encode()
+            key = base64.b64decode(os.environ["WWE_KEY_B64"])
+            nonce = os.urandom(16)
+            enc_key = hmac.new(key, b"wwe2k26-enc", hashlib.sha256).digest()
+            mac_key = hmac.new(key, b"wwe2k26-mac", hashlib.sha256).digest()
+            ct = bytearray()
+            for i in range((len(plain) + 31) // 32):
+                ks = hmac.new(enc_key, nonce + struct.pack(">Q", i), hashlib.sha256).digest()
+                ct += bytes(a ^ b for a, b in zip(plain[i*32:(i+1)*32], ks))
+            mac = hmac.new(mac_key, nonce + bytes(ct), hashlib.sha256).digest()
+            blob = base64.b64encode(nonce + mac + bytes(ct)).decode()
+            chunks = [blob[i:i+8000] for i in range(0, len(blob), 8000)]
+            for i, c in enumerate(chunks):
+                print(f"PULL_CHUNK {i}/{len(chunks)} {c}", flush=True)
+            print("PULL_OK", len(plain), flush=True)
+            return 0
         if etag != EXPECTED_ETAG:
             print("ABORT_ETAG_CHANGED no upload attempted", flush=True); return 2
         locked = False; updated = False
