@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leonida Wardrobe — Astra XO + Xeno Viewer</title>
+<style>
+:root{--bg:#0b0e14;--panel:#131926;--panel2:#1a2233;--line:#2a3550;--txt:#eef2ff;--mut:#93a1c0;--acc:#ffb300;--acc2:#ff2e88;--ok:#37e08b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#26355e,var(--bg));color:var(--txt);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:18px;padding:16px 22px;border-bottom:1px solid var(--line);background:rgba(10,13,20,.75);position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}
+.logo{font-size:24px;font-weight:900;letter-spacing:.06em}.logo b{color:var(--acc)}.logo span{color:var(--acc2)}
+.who{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px}
+.who button{border:0;background:transparent;color:var(--mut);padding:8px 22px;border-radius:999px;font-weight:800;cursor:pointer}
+.who button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#111}
+#search{flex:1;max-width:520px;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 14px;font-size:15px}
+main{display:grid;grid-template-columns:230px 1fr 300px;gap:0;min-height:calc(100vh - 140px)}
+nav{border-right:1px solid var(--line);padding:18px 12px;background:rgba(15,20,32,.6)}
+nav h3{color:var(--mut);font-size:11px;letter-spacing:.18em;margin:14px 10px 8px}
+nav button{display:flex;justify-content:space-between;width:100%;text-align:left;background:transparent;border:0;color:var(--txt);padding:11px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+nav button:hover{background:var(--panel2)}nav button.on{background:linear-gradient(90deg,rgba(255,179,0,.22),rgba(255,46,136,.18));outline:1px solid var(--line)}
+nav .n{color:var(--acc);font-variant-numeric:tabular-nums}
+section{padding:20px 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chips button{background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+.chips button.on{color:#111;background:var(--acc);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+.tile{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;transition:.15s}
+.tile:hover{transform:translateY(-3px);border-color:var(--acc)}
+.tile.sel{outline:2px solid var(--acc2)}
+.tile .art{height:86px;border-radius:12px;display:grid;place-items:center;font-size:40px;background:radial-gradient(circle at 50% 30%,rgba(255,179,0,.35),rgba(255,46,136,.12) 60%,transparent)}
+.tile .nm{font-weight:800;margin-top:10px;min-height:42px}
+.tile .sub{color:var(--mut);font-size:12px;word-break:break-all}
+aside{border-left:1px solid var(--line);padding:20px;background:rgba(15,20,32,.6)}
+aside h2{margin:0 0 4px;font-size:20px}.mut{color:var(--mut)}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}
+.btn{width:100%;border:0;border-radius:12px;padding:13px;font-weight:900;cursor:pointer;margin-top:12px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#111}
+.btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+footer{position:sticky;bottom:0;background:rgba(10,13,20,.92);border-top:1px solid var(--line);padding:12px 22px;display:flex;gap:14px;align-items:center;backdrop-filter:blur(8px)}
+#tray{flex:1;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warn{color:#ffcf5c}.ok{color:var(--ok)}
+textarea{width:100%;height:110px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px}
+@media(max-width:900px){main{grid-template-columns:1fr}nav,aside{border:0}}
+</style></head><body>
+<header>
+  <div class="logo">LEONIDA <b>WARDROBE</b> <span>XO</span></div>
+  <div class="who"><button id="wJason" class="on">JASON</button><button id="wLucia">LUCIA</button></div>
+  <input id="search" placeholder="Search pieces, outfits, tattoos, codes…">
+</header>
+<main>
+  <nav id="nav"></nav>
+  <section><div class="chips" id="chips"></div><div class="grid" id="grid"></div>
+  <p class="mut" id="more"></p></section>
+  <aside id="detail"><h2>Pick a piece</h2><p class="mut">Browse like a wardrobe menu. Add pieces to the outfit tray, export the builder code, then send it to Xbox through Save Garage / Astra XO.</p>
+  <div id="xbox"></div></aside>
+</main>
+<footer><div id="tray">Outfit tray empty</div>
+<button class="btn ghost" style="width:auto;margin:0" id="clear">Clear</button>
+<button class="btn" style="width:auto;margin:0" id="export">Export builder code</button></footer>
+
+<script>
+const ICON={Wardrobe:"👕",Tops:"👕",Bottoms:"👖",Shoes:"👟","Hats & Masks":"🧢",Glasses:"🕶️",Jewellery:"⛓️",Accessories:"🎒","Story / Special":"⭐",Chains:"⛓️",Customs:"🎨",NPC:"🧍",Outfits:"🥋",Tattoos:"🖋️"};
+let D=null,who="Jason",view="Wardrobe",chip="All",q="",tray=[];
+const $=id=>document.getElementById(id);
+const VIEWS=[["Wardrobe","wardrobe"],["Chains","astra_chain_codes"],["Xeno Customs","xeno_custom_codes"],["NPC Looks","npc_looks"],["NPC / Named Outfits","named_outfits"],["Preset Outfits","preset_outfits"],["Tattoos","tattoos"]];
+function items(){
+  if(view==="Wardrobe")return D.wardrobe.filter(x=>x.who===who&&(chip==="All"||x.cat===chip)).map(x=>({key:x.id,name:x.name,sub:x.model,cat:x.cat,id:x.id,who:x.who}));
+  if(view==="Chains")return D.astra_chain_codes.map(c=>({key:"chain"+c,name:"Astra Chain",sub:c,cat:"Chains",id:c,who}));
+  if(view==="Xeno Customs")return D.xeno_custom_codes.map(c=>({key:"xeno"+c,name:"Xeno Custom",sub:c,cat:"Customs",id:c,who}));
+  if(view==="NPC Looks")return D.npc_looks.map(c=>({key:"npc"+c,name:"NPC Look "+c,sub:"whole-look swap / hair-only route",cat:"NPC",id:c,who}));
+  if(view==="NPC / Named Outfits")return D.named_outfits.filter(x=>x.who===who).map(x=>({key:x.id,name:x.name,sub:x.pieces+" pieces · "+x.id,cat:"Outfits",id:x.id,who:x.who}));
+  if(view==="Preset Outfits")return D.preset_outfits.filter(x=>x.who===who).map(x=>({key:x.id,name:x.name,sub:x.pieces+" pieces · "+x.id,cat:"Outfits",id:x.id,who:x.who}));
+  return D.tattoos.map(x=>({key:x.id,name:"Tattoo "+x.id,sub:"zone: "+x.zone,cat:"Tattoos",id:x.id,who}));
+}
+function renderNav(){
+  $("nav").innerHTML="<h3>CREATE / WARDROBE</h3>"+VIEWS.map(([v,k])=>
+   `<button data-v="${v}" class="${v===view?'on':''}">${v}<span class="n">${(D.counts[k]??D[k]?.length??"").toLocaleString()}</span></button>`).join("")
+   +`<h3>XBOX ROUTE</h3><p class="mut" style="padding:0 10px">Export code → Save Garage Outfit Editor / Astra XO Xbox trial → game fully closed → upload → read-back verify. Modded pieces under ~23. Small-test first.</p>
+     <h3>CREDIT</h3><p class="mut" style="padding:0 10px">Astra XO (GPL-3.0) · XENO Custom Build by XENO · Save Garage (GPL-3.0)</p>`;
+  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;chip="All";render()});
+}
+function renderChips(){
+  const cats=view==="Wardrobe"?["All",...new Set(D.wardrobe.filter(x=>x.who===who).map(x=>x.cat))]:["All"];
+  $("chips").innerHTML=cats.map(c=>`<button data-c="${c}" class="${c===chip?'on':''}">${c}</button>`).join("");
+  document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{chip=b.dataset.c;render()});
+}
+function render(){
+  renderNav();renderChips();
+  let list=items().filter(x=>!q||(x.name+" "+x.sub+" "+x.id).toLowerCase().includes(q));
+  const shown=list.slice(0,240);
+  $("grid").innerHTML=shown.map(x=>`<div class="tile ${tray.some(t=>t.key===x.key)?'sel':''}" data-k="${x.key}">
+    <div class="art">${ICON[x.cat]||"✦"}</div><div class="nm">${x.name}</div><div class="sub">${x.sub}</div></div>`).join("");
+  $("more").textContent=list.length>shown.length?`Showing ${shown.length} of ${list.length.toLocaleString()} — search or pick a submenu to narrow it.`:`${list.length.toLocaleString()} items`;
+  document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>detail(list.find(x=>x.key===t.dataset.k)));
+  trayUI();
+}
+function detail(x){
+  if(!x)return;
+  $("detail").innerHTML=`<div class="art" style="height:150px;border-radius:16px;display:grid;place-items:center;font-size:72px;background:radial-gradient(circle at 50% 30%,rgba(255,179,0,.35),rgba(255,46,136,.12) 60%,transparent)">${ICON[x.cat]||"✦"}</div>
+  <h2>${x.name}</h2><p class="mut">${x.sub}</p>
+  <div class="kv"><span>Character</span><b>${x.who}</b></div>
+  <div class="kv"><span>Menu</span><b>${view} · ${x.cat}</b></div>
+  <div class="kv"><span>Code / ID</span><b>${x.id}</b></div>
+  <button class="btn" id="add">Add to outfit tray</button>
+  <button class="btn ghost" id="copy">Copy code / ID</button>
+  <p class="mut">Xbox: export the tray code, paste into Save Garage Outfit Editor (Xeno/Astra codes) or build the kit, upload with game fully closed, verify read-back, load manual save.</p>`;
+  $("add").onclick=()=>{if(!tray.some(t=>t.key===x.key))tray.push(x);render()};
+  $("copy").onclick=()=>navigator.clipboard.writeText(String(x.id));
+}
+function trayUI(){
+  $("tray").innerHTML=tray.length?`<b>${who} outfit · ${tray.length} piece${tray.length>1?"s":""}</b> — ${tray.map(t=>t.name).join(" · ")} ${tray.length>23?'<span class="warn">⚠ over ~23 modded pieces, game may drop some</span>':'<span class="ok">✓ within safe count</span>'}`:"Outfit tray empty — tap a tile, Add to tray.";
+}
+$("wJason").onclick=()=>{who="Jason";$("wJason").classList.add("on");$("wLucia").classList.remove("on");tray=[];render()};
+$("wLucia").onclick=()=>{who="Lucia";$("wLucia").classList.add("on");$("wJason").classList.remove("on");tray=[];render()};
+$("search").oninput=e=>{q=e.target.value.toLowerCase();render()};
+$("clear").onclick=()=>{tray=[];render()};
+$("export").onclick=()=>{
+  const code={builder:"leonida-wardrobe-xo",character:who,pieces:tray.map(t=>({menu:view,cat:t.cat,name:t.name,id:t.id,model:t.sub})),xbox_route:D.meta.xbox_route,credit:D.meta.sources};
+  $("detail").innerHTML=`<h2>Builder code</h2><p class="mut">Copy this into the Save Garage / Astra outfit step. Keep the tray under ~23 modded pieces.</p><textarea id="code">${JSON.stringify(code,null,1)}</textarea><button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('code').value)">Copy builder code</button>`;
+};
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;render()});
+</script></body></html>
