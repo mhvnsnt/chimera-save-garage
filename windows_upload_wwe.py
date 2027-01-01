@@ -126,6 +126,39 @@ def main():
                             bundle["files"][bname]=base64.b64encode(raw).decode()
                         else:
                             print(label + "_BLOB_ATOM_MISSING", bname, flush=True)
+                # Muse Fringe Jan 1 Bishop diff: tagcreate + newest CAS/image
+                # rid record blobs (GET-only, deduped) to verify download append
+                def rid_of(nm):
+                    s=nm.split("_")[1].split("-")[3]
+                    return int(s[2:4]+s[0:2],16)
+                def pull_blob(bname,label):
+                    if bname in bundle["files"]:
+                        print(label+"_BLOB_ALREADY_PULLED", bname, flush=True); return
+                    at=next((x for x in atoms_of(manifest) if x["name"]==bname), None)
+                    if at:
+                        raw=storage.download(at["atom"])
+                        print("PULLED", bname, len(raw), sha(raw), flush=True)
+                        bundle["files"][bname]=base64.b64encode(raw).decode()
+                    else:
+                        print(label+"_BLOB_ATOM_MISSING", bname, flush=True)
+                tc=[(nm,v) for nm,v in recs if nm.endswith("bf142cc1")]
+                print("TAGCREATE_RECORDS", len(tc), flush=True)
+                if len(tc)==1:
+                    nm,v=tc[0]
+                    print("TAGCREATE_RECORD", nm, "blob", v[7], "off", v[8], "size", v[2], flush=True)
+                    pull_blob(f"blob_{v[7]}_00","TAGCREATE")
+                for label,suffix in (("CASNEW","06433ada"),("IMGNEW","72fd7278")):
+                    hits=[(nm,v) for nm,v in recs if nm.rsplit("_",1)[-1]==suffix]
+                    if hits:
+                        maxrid=max(rid_of(nm) for nm,v in hits)
+                        print(label+"_MAXRID", maxrid, "sets", len(hits), flush=True)
+                        # all five CAS-set suffix groups for max rid + image pair
+                        for nm,v in recs:
+                            if rid_of(nm)==maxrid and nm.rsplit("_",1)[-1] in (
+                                "06433ada","19ffacf2","7cb3740a","20e2dd32","f428b9d9",
+                                "72fd7278","6d3ee2f3"):
+                                print(label+"_RECORD", nm, "blob", v[7], "off", v[8], "size", v[2], flush=True)
+                                pull_blob(f"blob_{v[7]}_00",label)
             except Exception as e:
                 print("RECORD_BLOB_PULL_ERROR", type(e).__name__, str(e)[:300], flush=True)
             plain = json.dumps(bundle).encode()
