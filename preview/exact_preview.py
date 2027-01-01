@@ -3,7 +3,7 @@
 Muse Fringe 2027-01-01. Fixes stale-profile bug: worn outfit/hair/sliders/
 levels/tattoos are read from the save passed in, never current-save/profile.json
 (2026-12-18). Pieces with no Save Garage assets3d model are named, not faked.
-Body = uncapped bone-scale girth from sliders (Save Garage bodyPose maths);
+Body = cross-section-only bone girth (Y/Z, length axis X held) from sliders (Save Garage bodyPose maths);
 game blendshapes + level-look art are NOT in assets, so body is approximate.
 Tattoo overlay textures are not in assets3d: listed, not drawn.
 Usage: exact_preview.py <save_data> <label> <outdir> [save2 label2]
@@ -32,10 +32,17 @@ def uncapped(regions):
       forearm=F(1+.15*w('Weight: forearm')+.15*m('Muscle: forearm')),
       thigh=F(1+.16*w('Weight: thigh')+.15*m('Muscle: thigh')+.13*p('Thigh: upper width')+.05*p('Butt: shape')+.05*w('Weight: butt')),
       calf=F(1+.15*w('Weight: calf')+.14*m('Muscle: calf')))
+    # girth smoothing: blendshapes distribute; sharp hip->waist->chest jumps
+    # pinched waist and split garments. Smooth chains toward neighbours.
+    for chain in (["hip","lowBelly","waist","chest","neck"],["chest","shoulder","upperArm","forearm"],["hip","thigh","calf"]):
+        vals=[world[k] for k in chain]
+        for i,k in enumerate(chain):
+            lo=vals[i-1] if i else vals[i]; hi=vals[i+1] if i+1<len(vals) else vals[i]
+            world[k]=0.5*vals[i]+0.25*lo+0.25*hi
     bones={}
     def setb(n,world_,parent):
         local=world_/parent
-        if abs(local-1)>=1e-3: bones[n]={"s":[local]*3}
+        if abs(local-1)>=1e-3: bones[n]={"s":[1,local,local]}  # girth only: bone local X = length axis, uniform scale crushed/stretched height+limbs
     setb('SKEL_Pelvis',world['hip'],1); setb('SKEL_Spine_Root',world['lowBelly'],world['hip'])
     setb('SKEL_Spine1',world['waist'],world['lowBelly']); setb('SKEL_Spine2',world['chest'],world['waist'])
     setb('SKEL_Neck0',world['neck'],world['chest']); setb('SKEL_Head',1,world['neck'])
@@ -90,7 +97,7 @@ def build_spec(who, prof, out):
             for mi,part in enumerate(parts):
                 if mi>=len(gg["meshes"]): break
                 layer=base_layers.get(part); masks=masks_for(layer,"base")
-                if masks:
+                if False and masks:  # no hide-cull: culling left waist holes at extreme girth
                     C.cull({"meshes":[gg["meshes"][mi]],"accessors":gg["accessors"],"bufferViews":gg["bufferViews"]},buf,layer,masks)
             dst=spec_dir/f"{who}_base_prepped.glb"; C.save_glb(gg,buf,dst)
             files.append({"label":"base","path":str(dst),"tint":None}); continue
@@ -99,7 +106,7 @@ def build_spec(who, prof, out):
             dst=spec_dir/f"{who}_{label}_hair.glb"
             C.hair_ribbons(srcp,dst,0.0007 if g["slot"] in ("brows","lashes") else 0.0016)
             files.append({"label":label,"path":str(dst),"tint":None}); continue
-        gg,buf=C.load_glb(srcp); C.cull(gg,buf,g.get("layer"),masks_for(g.get("layer"),label))
+        gg,buf=C.load_glb(srcp)  # no hide-cull (waist holes)
         dst=spec_dir/f"{who}_{label}_prepped.glb"; C.save_glb(gg,buf,dst)
         tint=g.get("preset_rgb") if g.get("colours_baked") is not True else None
         files.append({"label":label,"path":str(dst),"tint":tint})
@@ -160,6 +167,23 @@ def run(save,label,out,exe):
         ch=prof["chars"][who]; sp,missing=build_spec(who,prof,out)
         print(label,who,"worn",ch["worn_names"],"missing",missing)
         body=R.bake_body(who,spec_path=sp,profile=prof,out_dir=out/f"bake_{label}")
+        # garment fit inflation: game refits cloth to blendshape; rigid skinning
+        # leaves waist holes/skin poke at extreme girth. Inflate non-base baked
+        # pieces 5mm along normals (once, fresh outdir) to close fit gaps.
+        for e in body["files"]:
+            if e["label"]=="base": continue
+            gg,bb=C.load_glb(e["path"])
+            for mesh in gg["meshes"]:
+                for prim in mesh["primitives"]:
+                    at=prim["attributes"]
+                    if "NORMAL" not in at: continue
+                    pos,_=C.acc(gg,bb,at["POSITION"]); nor,na=C.acc(gg,bb,at["NORMAL"])
+                    nor=nor.astype(float)
+                    if na.get("normalized") and nor.max()>1.01: nor/=32767.0
+                    nor/=np.maximum(np.linalg.norm(nor,axis=1,keepdims=True),1e-9)
+                    newp=(pos.astype(float)+nor*0.005).astype(np.float32)
+                    R.acc_write_stride(gg,bb,at["POSITION"],newp)
+            C.save_glb(gg,bb,e["path"])
         # hair style npz in save colour; beard stand-in if no model
         npzs=[]; hair=ch["hair"]; style=hair["style"]
         gs=[g for g in C.BY.get(style["id"],[]) if g["character"]==who and g["slot"]=="hair"]
