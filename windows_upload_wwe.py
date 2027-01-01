@@ -96,31 +96,38 @@ def main():
                 gen = struct.unpack_from("<I", raw, 8)[0]
                 print("PULLED", name, len(raw), sha(raw), "gen", gen, flush=True)
                 bundle["files"][name] = base64.b64encode(raw).decode()
-            # Muse Fringe Dec 30: also pull native Showcase blob (GET-only)
+            # Muse Fringe Dec 30/Jan 1: also pull native Showcase +
+            # MyRISE careersystem/career blobs (GET-only, deduped)
             try:
                 raws={n: base64.b64decode(bundle["files"][n]) for n in bundle["files"]}
                 newest=max(raws.values(), key=lambda r: struct.unpack_from("<I", r, 8)[0])
                 cnt=struct.unpack_from("<I", newest, 16)[0]
-                hits=[]
+                recs=[]
                 for i in range(cnt):
                     r=newest[24+i*96:24+(i+1)*96]
                     nm=r[:56].split(b"\0")[0].decode(errors="replace")
-                    if nm.startswith("e9812254_"):
-                        hits.append((nm, list(struct.unpack("<10I", r[56:96]))))
-                print("SHOWCASE_RECORDS", len(hits), flush=True)
-                if len(hits)==1:
-                    nm,v=hits[0]
-                    print("SHOWCASE_RECORD", nm, "blob", v[7], "off", v[8], "size", v[2], flush=True)
-                    bname=f"blob_{v[7]}_00"
-                    at=next((x for x in atoms_of(manifest) if x["name"]==bname), None)
-                    if at:
-                        raw=storage.download(at["atom"])
-                        print("PULLED", bname, len(raw), sha(raw), flush=True)
-                        bundle["files"][bname]=base64.b64encode(raw).decode()
-                    else:
-                        print("SHOWCASE_BLOB_ATOM_MISSING", bname, flush=True)
+                    recs.append((nm, list(struct.unpack("<10I", r[56:96]))))
+                for label, prefix in (("SHOWCASE", "e9812254_"),
+                                      ("CAREERSYSTEM", "341eed39_"),
+                                      ("CAREER", "7fe99333_")):
+                    hits=[(nm, v) for nm, v in recs if nm.startswith(prefix)]
+                    print(label + "_RECORDS", len(hits), flush=True)
+                    if len(hits)==1:
+                        nm,v=hits[0]
+                        print(label + "_RECORD", nm, "blob", v[7], "off", v[8], "size", v[2], flush=True)
+                        bname=f"blob_{v[7]}_00"
+                        if bname in bundle["files"]:
+                            print(label + "_BLOB_ALREADY_PULLED", bname, flush=True)
+                            continue
+                        at=next((x for x in atoms_of(manifest) if x["name"]==bname), None)
+                        if at:
+                            raw=storage.download(at["atom"])
+                            print("PULLED", bname, len(raw), sha(raw), flush=True)
+                            bundle["files"][bname]=base64.b64encode(raw).decode()
+                        else:
+                            print(label + "_BLOB_ATOM_MISSING", bname, flush=True)
             except Exception as e:
-                print("SHOWCASE_PULL_ERROR", type(e).__name__, str(e)[:300], flush=True)
+                print("RECORD_BLOB_PULL_ERROR", type(e).__name__, str(e)[:300], flush=True)
             plain = json.dumps(bundle).encode()
             key = base64.b64decode(os.environ["WWE_KEY_B64"])
             nonce = os.urandom(16)
