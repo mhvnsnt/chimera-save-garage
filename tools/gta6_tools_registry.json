@@ -1,0 +1,9 @@
+{"verified":"2027-01-01","by":"Muse Fringe","tools":[
+{"name":"XENO Custom Build","url":"https://build.xenoking.com","license":"author-owned web","xbox":"codes into Save Garage outfit editor","paid":false},
+{"name":"Save Garage","repo":"NotHGM/save-garage","license":"GPL-3.0","xbox":"core engine proven route","paid":false},
+{"name":"Astra XO","repo":"jazzbuzz/astraxo-gta6-save-editor","license":"GPL-3.0","xbox":"Trial Windows; Xeno customs/chains with permission","paid":false},
+{"name":"SixNG","repo":"holdmysocks/SixNG","license":"GPL-3.0","xbox":"extract only, needs readable own install","paid":false},
+{"name":"ViceHook","repo":"0x000NULL/vicehook","license":"MIT","xbox":"PC compatibility layer only","paid":false},
+{"name":"vicerpf","repo":"0x000NULL/vicerpf","license":"MIT","xbox":"PC runtimes only","paid":false},
+{"name":"OpenVI","repo":"TheoBIET/OpenVI","license":"GPL-3.0","xbox":"archive explorer","paid":false},
+{"name":"awesome-gta6-reverse-engineering","repo":"Ahmet-Dedeler/awesome-gta6-reverse-engineering","license":"NOASSERTION","xbox":"read-only index","paid":false}]}
