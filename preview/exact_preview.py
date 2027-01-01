@@ -39,6 +39,14 @@ def uncapped(regions):
         for i,k in enumerate(chain):
             lo=vals[i-1] if i else vals[i]; hi=vals[i+1] if i+1<len(vals) else vals[i]
             world[k]=0.5*vals[i]+0.25*lo+0.25*hi
+    # clean gate: girth neighbour ratio cap 1.12, no pinch/split
+    for chain in (["hip","lowBelly","waist","chest","neck"],["chest","shoulder","upperArm","forearm"],["hip","thigh","calf"]):
+        for _ in range(8):
+            for a,b in zip(chain,chain[1:]):
+                hi,lo=max(world[a],world[b]),min(world[a],world[b])
+                if hi/lo>1.12:
+                    mid=(hi+lo)/2
+                    for k in (a,b): world[k]=min(max(world[k],mid/1.12**0.5),mid*1.12**0.5)
     bones={}
     def setb(n,world_,parent):
         local=world_/parent
@@ -97,7 +105,7 @@ def build_spec(who, prof, out):
             for mi,part in enumerate(parts):
                 if mi>=len(gg["meshes"]): break
                 layer=base_layers.get(part); masks=masks_for(layer,"base")
-                if False and masks:  # no hide-cull: culling left waist holes at extreme girth
+                if masks:  # clean gate: cull BASE skin only under opaque garments (game masks), never garments; kills waist triangle
                     C.cull({"meshes":[gg["meshes"][mi]],"accessors":gg["accessors"],"bufferViews":gg["bufferViews"]},buf,layer,masks)
             dst=spec_dir/f"{who}_base_prepped.glb"; C.save_glb(gg,buf,dst)
             files.append({"label":"base","path":str(dst),"tint":None}); continue
