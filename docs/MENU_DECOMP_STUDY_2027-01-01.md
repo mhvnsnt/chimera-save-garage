@@ -44,3 +44,28 @@ This rebuild is from the sources below. Evidence graded plainly.
    Small-test first, modded pieces under ~23/character, no ban promise.
 
 — Muse Fringe
+
+## Deeper pass (owner: still not enough like source; clothing GTA VI only,
+## layout/presentation from other games)
+- GTA V decomp pulled directly: YimMenu/GTA-V-Decompiled-Scripts
+  `decompiled_scripts/clothes_shop_sp.c` (319,794 lines). Evidence:
+  `instructional_buttons` Scaleform movie requested by name;
+  `SET_DATA_SLOT`/`CLEAR_ALL`/`SET_MAX_WIDTH`/`TOGGLE_MOUSE_BUTTONS`
+  footer construction; `PAD::GET_CONTROL_INSTRUCTIONAL_BUTTON` glyph+verb
+  slots; CSHOP_* text labels (CSHOP_BUY/HAVE/LOCK/ITEMON...).
+  Applied: footer bottom-right with NO bar, glyph circles + verbs,
+  list rows translucent black, selected row solid white/black text,
+  header banner category + (index/total), description strip under list,
+  cash/counter top-right, preview character centre-right over stage,
+  worn chips bottom-left.
+- Tekken 8 customization: portrait outfit-slot cards, big slot numerals,
+  clipped corner, bright pink/amber selection outline, character cards.
+- WWE 2K Creations: breadcrumb top-left, title, counters top-right,
+  left rail + right full-body preview, drill-down back-one-level.
+- GTA VI: clothing/assets/tabs only (Outfits>Tops>Bottoms>Footwear>
+  Accessories, 10 slots, 5 trunk, A Wear/X Trunk/Y Preview Under).
+  No GTA VI menu decomp/assets/fonts copied; figure is placeholder icon,
+  tiles are names not photos (Astra pics are hashes, Xeno not scraped).
+- Proof: viewer/preview.png = annotated source-layout schematic vs ours,
+  PIL layout proof from real catalogue data; no browser screenshot tool
+  on this machine, labelled as such, not claimed as game screenshot.

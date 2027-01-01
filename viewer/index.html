@@ -1,83 +1,114 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WARDROBE — Jason / Lucia · Astra XO + Xeno</title>
-<!-- Layout from named sources: docs/MENU_DECOMP_STUDY_2027-01-01.md
- GTA VI wardrobe tabs Outfits>Tops>Bottoms>Footwear>Accessories; GTA V clothes_shop decomp shop list/preview/footer;
- Tekken 8 character/slot select; WWE 2K creation drill-down. Original CSS/art, no game assets. Muse Fringe -->
+<title>WARDROBE — Jason / Lucia</title>
+<!-- Clothing/assets: GTA VI only (Astra XO catalogue + Xeno codes).
+ Layout/presentation pulled from other games, docs/MENU_DECOMP_STUDY_2027-01-01.md:
+ GTA V clothes_shop_sp decomp Scaleform shop (list-left, header index/total,
+ description strip, instructional_buttons footer, cash top-right);
+ Tekken 8 customization (character cards, portrait outfit slots, bright outline);
+ WWE 2K Creations (breadcrumb, left rail, right preview, counters, drill-down).
+ Original CSS/art, no game assets/fonts/logos. Muse Fringe -->
 <style>
-:root{--panel:rgba(16,19,26,.92);--panel2:rgba(28,33,45,.92);--line:#333d55;--txt:#f2f4f8;--mut:#9aa5bb;--acc:#ffb300;--acc2:#ff2e88;--ok:#37e08b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 620px at 72% 8%,#2a3350,#0a0c10 62%);color:var(--txt);font:15px/1.4 "Barlow Semi Condensed","Archivo Narrow",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-header{padding:14px 26px 0}.crumb{color:var(--mut);letter-spacing:.14em;font-size:12px;text-transform:uppercase}
-h1{margin:2px 0 10px;font-size:34px;letter-spacing:.08em}h1 span{color:var(--acc)}
-.tabs{display:flex;gap:6px;align-items:center;border-bottom:2px solid var(--line);flex-wrap:wrap}
-.lb{border:1px solid var(--line);border-radius:6px;padding:3px 9px;color:var(--mut);font-weight:800}
-.tabs button{background:transparent;border:0;color:var(--mut);font:inherit;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:10px 16px;cursor:pointer}
-.tabs button.on{color:#111;background:#f2f4f8}.tabs button.ext{color:#c9a7ff}.tabs button.ext.on{color:#111}
-main{flex:1;display:grid;grid-template-columns:380px 1fr 260px;gap:18px;padding:18px 26px}
-.list{background:var(--panel);border:1px solid var(--line)}
-.list h2{margin:0;padding:12px 16px;font-size:18px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
-.list h2 i{color:var(--acc);font-style:normal}
-#search{width:100%;background:#0d1017;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:11px 16px;font:inherit}
-#rows{overflow:auto;max-height:calc(100vh - 330px)}
-.row{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;cursor:pointer}
-.row small{color:var(--mut)}.row:hover{background:var(--panel2)}
-.row.sel{background:#f2f4f8;color:#111;font-weight:800}.row.sel small{color:#444}.eq{color:var(--ok);font-weight:900}
-.stage{position:relative;background:radial-gradient(420px 520px at 50% 42%,rgba(255,179,0,.2),rgba(255,46,136,.08) 55%,transparent),linear-gradient(#171c29,#0c0f16);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:520px}
-.stage .who{position:absolute;top:16px;left:20px;font-size:26px;font-weight:900;letter-spacing:.14em}
-.stage .slot{position:absolute;top:52px;left:20px;color:var(--mut);letter-spacing:.12em;text-transform:uppercase;font-size:12px}
-.figure{font-size:190px;line-height:1;filter:drop-shadow(0 24px 22px rgba(0,0,0,.65))}
-.shadow{width:240px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(8px)}
-.stage .item{position:absolute;bottom:54px;left:0;right:0;text-align:center}
-.stage .item b{display:block;font-size:28px;letter-spacing:.08em;text-transform:uppercase}.stage .item span{color:var(--mut)}
-.worn{background:var(--panel);border:1px solid var(--line);padding:14px}
-.worn h3{margin:0 0 10px;letter-spacing:.16em;font-size:13px;color:var(--mut)}
-.worn div{padding:9px 10px;border:1px solid var(--line);margin-bottom:8px;background:var(--panel2)}
-.worn b{display:block;text-transform:uppercase;font-size:12px;color:var(--acc)}
-#tray{margin-top:14px;color:var(--mut);font-size:13px}#tray.warn{color:#ffcf5c}
-button.act{width:100%;margin-top:10px;padding:12px;border:0;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#111;font:inherit;font-weight:900;letter-spacing:.1em;cursor:pointer;text-transform:uppercase}
-footer{display:flex;justify-content:flex-end;gap:26px;padding:13px 26px;border-top:1px solid var(--line);background:rgba(8,10,14,.9)}
-footer b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1d2434;border:1px solid var(--line);margin-right:7px}
-.a b{color:var(--ok)}.b b{color:#ff5c5c}.x b{color:#5cb8ff}.y b{color:#ffe45c}
-.screen{flex:1;padding:26px}.cards{display:flex;gap:22px;flex-wrap:wrap}
-.card{width:300px;height:420px;background:linear-gradient(165deg,#232c44,#10141f);border:2px solid var(--line);cursor:pointer;padding:22px;display:flex;flex-direction:column;justify-content:flex-end}
-.card:hover,.card.sel{border-color:var(--acc2);outline:3px solid rgba(255,46,136,.35)}
-.card .fig{font-size:150px;text-align:center;flex:1}.card b{font-size:34px;letter-spacing:.14em}.card span{color:var(--mut)}
-.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
-.slotcard{height:190px;background:var(--panel);border:2px solid var(--line);padding:16px;cursor:pointer}
-.slotcard:hover,.slotcard.sel{border-color:var(--acc2);outline:3px solid rgba(255,46,136,.35)}
-.slotcard b{font-size:22px}.slotcard span{display:block;color:var(--mut);margin-top:8px}
-.hidden{display:none!important}@media(max-width:1000px){main{grid-template-columns:1fr}.slots{grid-template-columns:repeat(2,1fr)}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;color:#fff;overflow:hidden;background:
+ radial-gradient(900px 700px at 68% 38%,rgba(255,170,60,.20),transparent 55%),
+ radial-gradient(700px 600px at 82% 80%,rgba(255,46,136,.14),transparent 60%),
+ linear-gradient(160deg,#232a3d 0%,#121722 45%,#07090e 100%);
+ font:16px/1.35 "Barlow Semi Condensed","Archivo Narrow","Arial Narrow",sans-serif}
+body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(115deg,transparent 0 90px,rgba(255,255,255,.018) 90px 91px);pointer-events:none}
+/* WWE breadcrumb + GTA cash */
+#top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:22px 34px;z-index:5}
+#crumb{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#c7cede}
+#crumb b{color:#fff}#title{font-size:44px;font-weight:800;letter-spacing:.06em;line-height:1;text-transform:uppercase}
+#title span{color:#ffb300}
+#cash{text-align:right;font-size:26px;font-weight:800;color:#7ee787;text-shadow:0 2px 8px #000}
+#cash small{display:block;font-size:12px;letter-spacing:.2em;color:#c7cede;text-transform:uppercase}
+/* GTA V instructional_buttons: bottom-right, no bar, glyph+verb */
+#foot{position:fixed;right:34px;bottom:24px;display:flex;gap:28px;z-index:6;font-size:17px;text-shadow:0 2px 6px #000}
+#foot span{display:flex;align-items:center;gap:8px}
+#foot b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:rgba(0,0,0,.65);border:2px solid #fff;font-size:14px}
+.a b{color:#37e08b;border-color:#37e08b!important}.b b{color:#ff5c5c;border-color:#ff5c5c!important}
+.x b{color:#5cb8ff;border-color:#5cb8ff!important}.y b{color:#ffe45c;border-color:#ffe45c!important}
+.hidden{display:none!important}
+/* Tekken character cards */
+.screen{position:fixed;inset:120px 34px 80px;display:flex;align-items:center;justify-content:center;gap:28px}
+.card{width:320px;height:520px;position:relative;cursor:pointer;background:linear-gradient(170deg,rgba(52,64,92,.9),rgba(10,13,20,.94));
+ border:3px solid rgba(255,255,255,.25);clip-path:polygon(0 0,100% 0,100% 92%,88% 100%,0 100%);padding:24px;display:flex;flex-direction:column;justify-content:flex-end}
+.card.sel,.card:hover{border-color:#ffb300;box-shadow:0 0 0 3px rgba(255,179,0,.45),0 24px 60px rgba(0,0,0,.6)}
+.card .fig{font-size:210px;text-align:center;flex:1;display:grid;place-items:center;filter:drop-shadow(0 26px 24px rgba(0,0,0,.7))}
+.card b{font-size:42px;letter-spacing:.14em}.card span{color:#c7cede;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+/* Tekken portrait outfit slots */
+#scrSlots{flex-wrap:wrap;align-content:center}
+.slotcard{width:210px;height:300px;position:relative;cursor:pointer;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;
+ background:linear-gradient(170deg,rgba(44,54,78,.92),rgba(9,12,18,.95));border:3px solid rgba(255,255,255,.22);
+ clip-path:polygon(0 0,100% 0,100% 90%,86% 100%,0 100%)}
+.slotcard.sel,.slotcard:hover{border-color:#ff2e88;box-shadow:0 0 0 3px rgba(255,46,136,.4)}
+.slotcard i{position:absolute;top:8px;left:14px;font-style:normal;font-size:44px;font-weight:800;color:rgba(255,255,255,.28)}
+.slotcard b{font-size:21px;text-transform:uppercase;letter-spacing:.05em}.slotcard span{color:#c7cede;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+/* GTA V shop editor: list left over live preview stage */
+#scrEdit{position:fixed;inset:0}
+#stage{position:absolute;inset:0;display:grid;place-items:center}
+#figure{font-size:min(62vh,520px);line-height:1;transform:translateX(16vw);filter:drop-shadow(0 34px 30px rgba(0,0,0,.75))}
+#shadow{position:absolute;bottom:13vh;left:58%;width:340px;height:34px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(10px)}
+#itemTag{position:absolute;right:34px;top:150px;text-align:right;max-width:380px}
+#itemTag b{display:block;font-size:34px;text-transform:uppercase;letter-spacing:.05em;text-shadow:0 3px 10px #000}
+#itemTag span{color:#c7cede;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+#tabs{position:absolute;left:34px;top:118px;display:flex;align-items:center;gap:4px;z-index:4;flex-wrap:wrap;max-width:62vw}
+.lb{border:2px solid rgba(255,255,255,.5);border-radius:7px;padding:2px 10px;font-weight:800;background:rgba(0,0,0,.5)}
+#tabs button{background:rgba(0,0,0,.55);border:0;color:#dbe1ee;font:inherit;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;cursor:pointer}
+#tabs button.on{background:#fff;color:#000}#tabs button.ext{color:#d3b8ff}#tabs button.ext.on{color:#000}
+#list{position:absolute;left:34px;top:168px;width:400px;z-index:4}
+#listHead{background:rgba(0,0,0,.82);padding:12px 16px;display:flex;justify-content:space-between;font-size:22px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#listHead i{font-style:normal;color:#ffb300}
+#search{width:100%;background:rgba(0,0,0,.65);border:0;border-top:1px solid rgba(255,255,255,.18);color:#fff;padding:10px 16px;font:inherit}
+#rows{max-height:46vh;overflow:auto;scrollbar-width:thin}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;background:rgba(0,0,0,.58);cursor:pointer;font-size:18px}
+.row small{color:#aeb8cc;text-transform:uppercase;font-size:12px;letter-spacing:.08em;padding-top:4px}
+.row:hover{background:rgba(40,48,68,.85)}
+.row.sel{background:#fff;color:#000;font-weight:800}.row.sel small{color:#444}
+.eq{color:#37e08b;font-weight:900;font-size:12px;letter-spacing:.1em}
+#desc{margin-top:10px;background:rgba(0,0,0,.72);padding:12px 16px;color:#dbe1ee;min-height:64px}
+#desc b{color:#ffb300;text-transform:uppercase;letter-spacing:.1em}
+/* WWE counters + worn stack bottom-left */
+#worn{position:absolute;left:34px;bottom:24px;z-index:4;display:flex;gap:8px;flex-wrap:wrap;max-width:52vw}
+#worn div{background:rgba(0,0,0,.68);padding:7px 12px;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+#worn b{color:#ffb300}#tray{color:#c7cede}#tray.warn{color:#ffcf5c}
+.act{background:#ffb300;border:0;color:#000;font:inherit;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:9px 16px;cursor:pointer}
+@media(max-width:900px){#list{width:78vw}#figure{transform:none;opacity:.35}#itemTag{display:none}.card{width:44vw}}
 </style></head><body>
-<header><div class="crumb" id="crumb">Wardrobe</div><h1 id="title">WARDROBE <span>· ASTRA XO + XENO</span></h1>
-<nav class="tabs" id="tabs"></nav></header>
-<section class="screen" id="scrChar"><div class="cards" id="charCards"></div></section>
-<section class="screen hidden" id="scrSlots"><div class="slots" id="slotCards"></div></section>
+<div id="top"><div><div id="crumb">Wardrobe</div><div id="title">WARDROBE</div></div>
+<div id="cash">$<span id="cashN">0</span><small id="cashSub">pieces in catalogue</small></div></div>
+
+<section class="screen" id="scrChar"></section>
+<section class="screen hidden" id="scrSlots"></section>
+
 <main id="scrEdit" class="hidden">
-<div class="list"><h2><span id="catName">Outfits</span><i id="count"></i></h2>
-<input id="search" placeholder="Search this category…"><div id="rows"></div></div>
-<div class="stage"><div class="who" id="stageWho">JASON</div><div class="slot" id="stageSlot"></div>
-<div class="figure" id="figure">🧍</div><div class="shadow"></div>
-<div class="item"><b id="itemName">—</b><span id="itemSub"></span></div></div>
-<aside class="worn"><h3>WORN — THIS OUTFIT</h3><div id="wornStack"></div><div id="tray"></div>
-<button class="act" id="exportBtn">Export builder code</button>
-<button class="act" id="copyBtn" style="background:#232c44;color:#fff">Copy selected code</button></aside>
-</main><footer id="foot"></footer>
+ <div id="stage"><div id="figure">🧍</div><div id="shadow"></div></div>
+ <div id="itemTag"><b id="itemName">—</b><span id="itemSub"></span></div>
+ <nav id="tabs"></nav>
+ <div id="list"><div id="listHead"><span id="catName">Outfits</span><i id="count"></i></div>
+ <input id="search" placeholder="Search…"><div id="rows"></div>
+ <div id="desc"></div></div>
+ <div id="worn"></div>
+</main>
+<footer id="foot"></footer>
 <script>
 const $=s=>document.querySelector(s);let D,who='Jason',slot=1,tab='Outfits',items=[],sel=0,worn={},tray=[];
 const TABS=['Outfits','Tops','Bottoms','Footwear','Accessories','Chains','Xeno Customs','NPC Looks','Tattoos'];
 const EXT=new Set(TABS.slice(5)),FIG={Jason:'🧍‍♂️',Lucia:'🧍‍♀️'};
 function foot(p){$('#foot').innerHTML=p.map(([k,v,c])=>`<span class="${c}"><b>${k}</b>${v}</span>`).join('')}
-function show(id){['scrChar','scrSlots','scrEdit'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));$('#tabs').style.display=id==='scrEdit'?'flex':'none'}
-function chars(){$('#crumb').textContent='Wardrobe / Character Select';$('#title').innerHTML='SELECT <span>CHARACTER</span>';
-$('#charCards').innerHTML=['Jason','Lucia'].map(c=>`<div class="card ${c===who?'sel':''}" onclick="pickChar('${c}')"><div class="fig">${FIG[c]}</div><b>${c.toUpperCase()}</b><span>${D.counts.wardrobe} wardrobe pieces · Astra XO + Xeno</span></div>`).join('');
+function show(id){['scrChar','scrSlots','scrEdit'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id))}
+function head(crumb,title,cash,sub){$('#crumb').innerHTML=crumb;$('#title').innerHTML=title;$('#cashN').textContent=cash;$('#cashSub').textContent=sub}
+function chars(){head('Wardrobe / <b>Character Select</b>','SELECT <span>CHARACTER</span>',D.counts.wardrobe.toLocaleString(),'GTA VI wardrobe pieces');
+$('#scrChar').innerHTML=['Jason','Lucia'].map(c=>`<div class="card ${c===who?'sel':''}" onclick="pickChar('${c}')"><div class="fig">${FIG[c]}</div><b>${c.toUpperCase()}</b><span>Astra XO + Xeno · GTA VI clothing</span></div>`).join('');
 show('scrChar');foot([['A','Confirm','a'],['B','Back','b'],['Y','Favourite','y']])}
 function pickChar(c){who=c;slots()}
-function slots(){$('#crumb').textContent=`Wardrobe / ${who} / Outfits`;$('#title').innerHTML=`${who.toUpperCase()} <span>· OUTFITS</span>`;
+function slots(){head(`Wardrobe / ${who} / <b>Outfits</b>`,`${who.toUpperCase()} <span>· OUTFITS</span>`,10,'saved outfit slots · 5 trunk');
 const named=[...D.named_outfits,...D.preset_outfits].filter(o=>o.who===who);
-$('#slotCards').innerHTML=Array.from({length:10},(_,i)=>{const o=named[i];return`<div class="slotcard ${i+1===slot?'sel':''}" onclick="pickSlot(${i+1})"><b>SLOT ${String(i+1).padStart(2,'0')}</b><span>${o?o.name+' · '+o.pieces+' pieces':'Create New'}</span><span>${i<5?'🚗 trunk-ready':'—'}</span></div>`}).join('');
+$('#scrSlots').innerHTML=Array.from({length:10},(_,i)=>{const o=named[i];return`<div class="slotcard ${i+1===slot?'sel':''}" onclick="pickSlot(${i+1})"><i>${String(i+1).padStart(2,'0')}</i><b>${o?o.name:'Create New'}</b><span>${o?o.pieces+' pieces':'empty slot'}${i<5?' · trunk-ready':''}</span></div>`}).join('');
 show('scrSlots');foot([['A','Confirm / Edit','a'],['B','Back','b'],['X','Copy','x'],['Y','Favourite','y']])}
 function pickSlot(n){slot=n;edit()}
-function edit(){show('scrEdit');$('#title').innerHTML=`WARDROBE <span>· ${who.toUpperCase()}</span>`;
+function edit(){show('scrEdit');head(`Wardrobe / ${who} / Slot ${String(slot).padStart(2,'0')} / <b>${tab}</b>`,`WARDROBE <span>· ${who.toUpperCase()}</span>`,tray.length,'pieces in tray · max ~23 modded');
 $('#tabs').innerHTML='<span class="lb">LB</span>'+TABS.map(t=>`<button class="${t===tab?'on':''} ${EXT.has(t)?'ext':''}" onclick="setTab('${t}')">${t}</button>`).join('')+'<span class="lb">RB</span>';
 loadTab();foot([['X','Add to Trunk','x'],['Y','Preview Under','y'],['B','Back','b'],['A','Wear','a']])}
 function setTab(t){tab=t;sel=0;$('#search').value='';edit()}
@@ -92,22 +123,21 @@ if(tab==='NPC Looks')return D.npc_looks.map(c=>({name:'NPC Look '+c,sub:'whole-l
 return D.tattoos.map(t=>({name:'Tattoo '+t.id,sub:'zone '+t.zone,code:t.id,cat:'Tattoos'}))}
 function loadTab(){const q=$('#search').value.toLowerCase();items=pool().filter(x=>!q||(x.name+' '+(x.sub||'')).toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,items.length-1));render()}
 function render(){$('#catName').textContent=tab;$('#count').textContent=items.length?`(${sel+1}/${items.length})`:'(0/0)';
-$('#crumb').textContent=`Wardrobe / ${who} / Slot ${String(slot).padStart(2,'0')} / ${tab}`;
-$('#rows').innerHTML=items.slice(0,400).map((x,i)=>`<div class="row ${i===sel?'sel':''}" onclick="sel=${i};render()"><span>${x.name}${worn[tab]===x?' <span class="eq">● EQUIPPED</span>':''}</span><small>${x.cat||tab}</small></div>`).join('')+(items.length>400?`<div class="row"><small>… ${items.length-400} more, search</small></div>`:'');
-const x=items[sel];$('#stageWho').textContent=who.toUpperCase();$('#figure').textContent=FIG[who];
-$('#stageSlot').textContent=`Outfit Slot ${String(slot).padStart(2,'0')} · ${tab}`;
-$('#itemName').textContent=x?x.name:'—';$('#itemSub').textContent=x?(x.sub||x.model||x.id||''):'';
-$('#wornStack').innerHTML=TABS.slice(0,5).map(t=>`<div><b>${t}</b><span>${worn[t]?worn[t].name:'— empty —'}</span></div>`).join('');
-$('#tray').textContent=`Tray ${tray.length} pieces · keep modded under ~23/character`;$('#tray').className=tray.length>23?'warn':''}
+const start=Math.max(0,Math.min(sel-6,Math.max(0,items.length-14)));
+$('#rows').innerHTML=items.slice(start,start+14).map((x,j)=>{const i=start+j;return`<div class="row ${i===sel?'sel':''}" onclick="sel=${i};render()" ondblclick="wear()"><span>${x.name}${worn[tab]===x?' <span class="eq">● EQUIPPED</span>':''}</span><small>${x.cat||tab}</small></div>`}).join('');
+const x=items[sel];$('#figure').textContent=FIG[who];
+$('#itemName').textContent=x?x.name:'—';$('#itemSub').textContent=x?(x.sub||x.model||x.id||''):'' ;
+$('#desc').innerHTML=x?`<b>${tab}</b> — ${x.name}<br>${x.sub||x.model||''} · code ${x.code||x.id||''}<br>Highlight previews · A Wear · export → Save Garage / Astra Xbox, game closed, verify.`:'No items.';
+$('#worn').innerHTML=TABS.slice(0,5).map(t=>`<div><b>${t}</b> ${worn[t]?worn[t].name:'—'}</div>`).join('')
+ +`<div id="tray" class="${tray.length>23?'warn':''}">TRAY ${tray.length}/~23</div><button class="act" onclick="exportCode()">Export code</button>`}
 $('#search').addEventListener('input',()=>{sel=0;loadTab()});
-function wear(){const x=items[sel];if(x){worn[tab]=x;if(!tray.includes(x))tray.push(x);render()}}
-$('#exportBtn').onclick=()=>{const code=tray.map(x=>x.code||x.id).filter(Boolean).join(',');navigator.clipboard&&navigator.clipboard.writeText(code);
-alert('Builder code copied ('+tray.length+' pieces):\n'+code+'\nPaste Save Garage Outfit Editor / Astra XO Xbox trial → game closed → upload → verify. Small-test first.')};
-$('#copyBtn').onclick=()=>{const x=items[sel];x&&navigator.clipboard&&navigator.clipboard.writeText(x.code||x.id||'')};
+function wear(){const x=items[sel];if(x){worn[tab]=x;if(!tray.includes(x))tray.push(x);edit()}}
+function exportCode(){const code=tray.map(x=>x.code||x.id).filter(Boolean).join(',');navigator.clipboard&&navigator.clipboard.writeText(code);
+alert('Builder code copied ('+tray.length+' pieces):\n'+code+'\nPaste Save Garage Outfit Editor / Astra XO Xbox trial → game fully closed → upload → read-back verify. Small-test first.')}
 document.addEventListener('keydown',e=>{if(!$('#scrEdit').classList.contains('hidden')){
 if(e.key==='ArrowDown'){sel=Math.min(items.length-1,sel+1);render()}if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);render()}
 if(e.key==='Enter')wear();if(e.key==='Escape')slots();
 if(e.key.toLowerCase()==='q')setTab(TABS[(TABS.indexOf(tab)+8)%9]);if(e.key.toLowerCase()==='e')setTab(TABS[(TABS.indexOf(tab)+1)%9])}
 else if(e.key==='Escape')chars()});
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;chars()}).catch(()=>{$('#charCards').innerHTML='<p>Serve folder: python3 -m http.server</p>'});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;chars()}).catch(()=>{$('#scrChar').innerHTML='<p>Serve folder: python3 -m http.server</p>'});
 </script></body></html>
