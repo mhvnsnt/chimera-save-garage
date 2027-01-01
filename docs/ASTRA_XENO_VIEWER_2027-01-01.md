@@ -30,3 +30,11 @@ verify → load manual save, switch character / reload if a look does not show.
 Small-test first; trial pieces untested on retail Xbox; no ban-risk promise.
 
 — Muse Fringe
+
+## Rebuild 2027-01-01 (owner correction)
+First layout had no named game-menu source. Rebuilt from
+docs/MENU_DECOMP_STUDY_2027-01-01.md: Character Select -> 10 Outfit Slots
+-> GTA VI 5-tab Wardrobe editor, list left / preview stage / worn stack,
+fixed Xbox footer prompts. Preview.png is a rendered layout proof from real
+catalogue data (no browser screenshot tool here), not a browser capture.
+— Muse Fringe
