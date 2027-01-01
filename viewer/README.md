@@ -27,3 +27,16 @@ manual save. Keep modded pieces under ~23 per character. Small-test first.
 Trial routes are untested on retail Xbox for these pieces; no ban-risk promise.
 
 — Muse Fringe
+
+## Actual character stage (2027-01-01, Muse Fringe)
+No stickman/emoji figure. Stage + character cards use actual GTA VI
+Jason/Lucia renders from the Save Garage assets3d pipeline (V34 worn,
+front/side/back in `assets/`, grey studio background keyed to alpha).
+Front/Side/Back buttons or Left/Right arrows rotate the render.
+Font is real licensed Barlow Semi Condensed files (`fonts/`, SIL OFL),
+condensed-grotesque metrics matching GTA V Chalet shop menus; Chalet
+itself is proprietary and not copied. Clothing/assets GTA VI only;
+presentation from GTA V shop decomp / Tekken 8 / WWE 2K specs.
+Honest limit: renders are V34 worn outfit/body approximation (levels/
+tattoos not in preview assets), not exact in-game; per-item live
+try-on rendering still needs item GLB assembly per selection.

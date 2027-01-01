@@ -9,6 +9,12 @@
  WWE 2K Creations (breadcrumb, left rail, right preview, counters, drill-down).
  Original CSS/art, no game assets/fonts/logos. Muse Fringe -->
 <style>
+/* Real licensed font files (SIL OFL, fonts/OFL.txt): Barlow Semi Condensed,
+ condensed grotesque matching GTA V Chalet shop-menu metrics; Chalet itself
+ is proprietary Rockstar, not copied. Layout metrics: GTA V Scaleform shop. */
+@font-face{font-family:"Barlow Semi Condensed";src:url(fonts/BarlowSemiCondensed-500.ttf);font-weight:500}
+@font-face{font-family:"Barlow Semi Condensed";src:url(fonts/BarlowSemiCondensed-700.ttf);font-weight:700}
+@font-face{font-family:"Barlow Semi Condensed";src:url(fonts/BarlowSemiCondensed-800.ttf);font-weight:800}
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;color:#fff;overflow:hidden;background:
  radial-gradient(900px 700px at 68% 38%,rgba(255,170,60,.20),transparent 55%),
@@ -35,7 +41,7 @@ body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 .card{width:320px;height:520px;position:relative;cursor:pointer;background:linear-gradient(170deg,rgba(52,64,92,.9),rgba(10,13,20,.94));
  border:3px solid rgba(255,255,255,.25);clip-path:polygon(0 0,100% 0,100% 92%,88% 100%,0 100%);padding:24px;display:flex;flex-direction:column;justify-content:flex-end}
 .card.sel,.card:hover{border-color:#ffb300;box-shadow:0 0 0 3px rgba(255,179,0,.45),0 24px 60px rgba(0,0,0,.6)}
-.card .fig{font-size:210px;text-align:center;flex:1;display:grid;place-items:center;filter:drop-shadow(0 26px 24px rgba(0,0,0,.7))}
+.card .fig{flex:1;display:grid;place-items:end center;overflow:hidden}.card .fig img{height:100%;max-height:400px;object-fit:contain;filter:drop-shadow(0 26px 24px rgba(0,0,0,.7))}
 .card b{font-size:42px;letter-spacing:.14em}.card span{color:#c7cede;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
 /* Tekken portrait outfit slots */
 #scrSlots{flex-wrap:wrap;align-content:center}
@@ -48,7 +54,8 @@ body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 /* GTA V shop editor: list left over live preview stage */
 #scrEdit{position:fixed;inset:0}
 #stage{position:absolute;inset:0;display:grid;place-items:center}
-#figure{font-size:min(62vh,520px);line-height:1;transform:translateX(16vw);filter:drop-shadow(0 34px 30px rgba(0,0,0,.75))}
+#figure{height:min(82vh,860px);transform:translateX(16vw);filter:drop-shadow(0 34px 30px rgba(0,0,0,.75))}
+#viewBar{position:absolute;right:34px;bottom:86px;display:flex;gap:6px;z-index:5}#viewBar button{background:rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.35);color:#fff;font:inherit;font-weight:700;letter-spacing:.12em;padding:7px 14px;cursor:pointer;text-transform:uppercase}#viewBar button.on{background:#fff;color:#000}
 #shadow{position:absolute;bottom:13vh;left:58%;width:340px;height:34px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(10px)}
 #itemTag{position:absolute;right:34px;top:150px;text-align:right;max-width:380px}
 #itemTag b{display:block;font-size:34px;text-transform:uppercase;letter-spacing:.05em;text-shadow:0 3px 10px #000}
@@ -74,7 +81,7 @@ body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 #worn div{background:rgba(0,0,0,.68);padding:7px 12px;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
 #worn b{color:#ffb300}#tray{color:#c7cede}#tray.warn{color:#ffcf5c}
 .act{background:#ffb300;border:0;color:#000;font:inherit;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:9px 16px;cursor:pointer}
-@media(max-width:900px){#list{width:78vw}#figure{transform:none;opacity:.35}#itemTag{display:none}.card{width:44vw}}
+@media(max-width:900px){#list{width:78vw}#figure{transform:none;opacity:.5}#itemTag{display:none}.card{width:44vw}}
 </style></head><body>
 <div id="top"><div><div id="crumb">Wardrobe</div><div id="title">WARDROBE</div></div>
 <div id="cash">$<span id="cashN">0</span><small id="cashSub">pieces in catalogue</small></div></div>
@@ -83,7 +90,8 @@ body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 <section class="screen hidden" id="scrSlots"></section>
 
 <main id="scrEdit" class="hidden">
- <div id="stage"><div id="figure">🧍</div><div id="shadow"></div></div>
+ <div id="stage"><img id="figure" alt="Actual rendered character from Save Garage assets3d pipeline"><div id="shadow"></div></div>
+ <div id="viewBar"></div>
  <div id="itemTag"><b id="itemName">—</b><span id="itemSub"></span></div>
  <nav id="tabs"></nav>
  <div id="list"><div id="listHead"><span id="catName">Outfits</span><i id="count"></i></div>
@@ -95,12 +103,14 @@ body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 <script>
 const $=s=>document.querySelector(s);let D,who='Jason',slot=1,tab='Outfits',items=[],sel=0,worn={},tray=[];
 const TABS=['Outfits','Tops','Bottoms','Footwear','Accessories','Chains','Xeno Customs','NPC Looks','Tattoos'];
-const EXT=new Set(TABS.slice(5)),FIG={Jason:'🧍‍♂️',Lucia:'🧍‍♀️'};
+const EXT=new Set(TABS.slice(5));let view='front';const VIEWS=['front','side','back'];
+/* Actual GTA VI character renders (Save Garage assets3d pipeline, V34 worn) */
+const FIG=(c,v)=>`assets/${c.toLowerCase()}_${v||'front'}.png`;
 function foot(p){$('#foot').innerHTML=p.map(([k,v,c])=>`<span class="${c}"><b>${k}</b>${v}</span>`).join('')}
 function show(id){['scrChar','scrSlots','scrEdit'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id))}
 function head(crumb,title,cash,sub){$('#crumb').innerHTML=crumb;$('#title').innerHTML=title;$('#cashN').textContent=cash;$('#cashSub').textContent=sub}
 function chars(){head('Wardrobe / <b>Character Select</b>','SELECT <span>CHARACTER</span>',D.counts.wardrobe.toLocaleString(),'GTA VI wardrobe pieces');
-$('#scrChar').innerHTML=['Jason','Lucia'].map(c=>`<div class="card ${c===who?'sel':''}" onclick="pickChar('${c}')"><div class="fig">${FIG[c]}</div><b>${c.toUpperCase()}</b><span>Astra XO + Xeno · GTA VI clothing</span></div>`).join('');
+$('#scrChar').innerHTML=['Jason','Lucia'].map(c=>`<div class="card ${c===who?'sel':''}" onclick="pickChar('${c}')"><div class="fig"><img src="${FIG(c)}" alt="${c} actual render"></div><b>${c.toUpperCase()}</b><span>Astra XO + Xeno · GTA VI clothing</span></div>`).join('');
 show('scrChar');foot([['A','Confirm','a'],['B','Back','b'],['Y','Favourite','y']])}
 function pickChar(c){who=c;slots()}
 function slots(){head(`Wardrobe / ${who} / <b>Outfits</b>`,`${who.toUpperCase()} <span>· OUTFITS</span>`,10,'saved outfit slots · 5 trunk');
@@ -125,7 +135,7 @@ function loadTab(){const q=$('#search').value.toLowerCase();items=pool().filter(
 function render(){$('#catName').textContent=tab;$('#count').textContent=items.length?`(${sel+1}/${items.length})`:'(0/0)';
 const start=Math.max(0,Math.min(sel-6,Math.max(0,items.length-14)));
 $('#rows').innerHTML=items.slice(start,start+14).map((x,j)=>{const i=start+j;return`<div class="row ${i===sel?'sel':''}" onclick="sel=${i};render()" ondblclick="wear()"><span>${x.name}${worn[tab]===x?' <span class="eq">● EQUIPPED</span>':''}</span><small>${x.cat||tab}</small></div>`}).join('');
-const x=items[sel];$('#figure').textContent=FIG[who];
+const x=items[sel];$('#figure').src=FIG(who,view);$('#viewBar').innerHTML=VIEWS.map(v=>`<button class="${v===view?'on':''}" onclick="view='${v}';render()">${v}</button>`).join('');
 $('#itemName').textContent=x?x.name:'—';$('#itemSub').textContent=x?(x.sub||x.model||x.id||''):'' ;
 $('#desc').innerHTML=x?`<b>${tab}</b> — ${x.name}<br>${x.sub||x.model||''} · code ${x.code||x.id||''}<br>Highlight previews · A Wear · export → Save Garage / Astra Xbox, game closed, verify.`:'No items.';
 $('#worn').innerHTML=TABS.slice(0,5).map(t=>`<div><b>${t}</b> ${worn[t]?worn[t].name:'—'}</div>`).join('')
@@ -137,6 +147,7 @@ alert('Builder code copied ('+tray.length+' pieces):\n'+code+'\nPaste Save Garag
 document.addEventListener('keydown',e=>{if(!$('#scrEdit').classList.contains('hidden')){
 if(e.key==='ArrowDown'){sel=Math.min(items.length-1,sel+1);render()}if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);render()}
 if(e.key==='Enter')wear();if(e.key==='Escape')slots();
+if(e.key==='ArrowLeft'||e.key==='ArrowRight'){view=VIEWS[(VIEWS.indexOf(view)+(e.key==='ArrowRight'?1:2))%3];render()}
 if(e.key.toLowerCase()==='q')setTab(TABS[(TABS.indexOf(tab)+8)%9]);if(e.key.toLowerCase()==='e')setTab(TABS[(TABS.indexOf(tab)+1)%9])}
 else if(e.key==='Escape')chars()});
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;chars()}).catch(()=>{$('#scrChar').innerHTML='<p>Serve folder: python3 -m http.server</p>'});
