@@ -42,7 +42,9 @@ from pathlib import Path
 EXPECTED_DATA_SHA = os.environ["EXPECTED_DATA_SHA"]
 EXPECTED_HEADER_SHA = os.environ["EXPECTED_HEADER_SHA"]
 EXPECTED_ETAG = os.environ["EXPECTED_ETAG"]
-CONTAINER = "SARC0014,savedgame"
+# Oldest-save V2 package targets SARC0000 only; every other GTA payload stays SARC0014.
+CONTAINER = "SARC0000,savedgame" if EXPECTED_DATA_SHA.strip() == "68b60b555e3a0a12238394663dfbd2bb105ad71e52468b435118471c0554fa9f" else "SARC0014,savedgame"
+print("TARGET_CONTAINER", CONTAINER, flush=True)
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 
